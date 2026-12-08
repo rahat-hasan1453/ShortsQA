@@ -15,7 +15,7 @@ export function coverCrop(srcW: number, srcH: number, dstW: number, dstH: number
   return { sx: (srcW - sw) / 2, sy: (srcH - sh) / 2, sw, sh };
 }
 
-/** Background is a pure function of (theme, t). */
+/** Background is a pure function of (theme, t). Patterns stay faint (about 0.1 alpha) so they never compete with the flag or map. */
 /** `W`/`H` default to the Shorts frame; long videos pass 1920x1080. */
 export function drawBackground(ctx: Ctx, theme: Theme, t: number, image?: ImageBitmap, W = SW, H = SH): void {
   const p = theme.palette;
@@ -36,17 +36,17 @@ export function drawBackground(ctx: Ctx, theme: Theme, t: number, image?: ImageB
   ctx.fillRect(0, 0, W, H);
   ctx.save();
   if (type === "pattern") {
-    ctx.globalAlpha = 0.18; ctx.fillStyle = p.accent;
+    ctx.globalAlpha = 0.08; ctx.fillStyle = p.accent;
     const off = (t * 30) % 120;
     ctx.translate(0, 0);
     for (let x = -H; x < W + H; x += 120) { ctx.beginPath(); ctx.moveTo(x + off, 0); ctx.lineTo(x + off + 40, 0); ctx.lineTo(x + off + 40 - H, H); ctx.lineTo(x + off - H, H); ctx.fill(); }
   } else if (type === "grid") {
-    ctx.globalAlpha = 0.25; ctx.strokeStyle = p.accent; ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.12; ctx.strokeStyle = p.accent; ctx.lineWidth = 2;
     const off = (t * 20) % 80;
     for (let x = 0; x <= W; x += 80) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
     for (let y = -80; y <= H; y += 80) { ctx.beginPath(); ctx.moveTo(0, y + off); ctx.lineTo(W, y + off); ctx.stroke(); }
   } else if (type === "sunburst") {
-    ctx.globalAlpha = 0.18; ctx.fillStyle = "#FFFFFF";
+    ctx.globalAlpha = 0.09; ctx.fillStyle = "#FFFFFF";
     const cx = W / 2, cy = H * 0.45, n = 28, off = t * 0.06;
     for (let i = 0; i < n; i += 2) {
       const a0 = off + (i / n) * Math.PI * 2, a1 = off + ((i + 1) / n) * Math.PI * 2;
@@ -61,13 +61,13 @@ export function drawBackground(ctx: Ctx, theme: Theme, t: number, image?: ImageB
     vig.addColorStop(0, "transparent"); vig.addColorStop(1, "#000000");
     ctx.globalAlpha = 0.4; ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
   } else if (type === "checker") {
-    ctx.globalAlpha = 0.28; ctx.fillStyle = "#FFFFFF";
+    ctx.globalAlpha = 0.1; ctx.fillStyle = "#FFFFFF";
     const size = 120, off = (t * 30) % (size * 2);
     for (let y = -size * 2; y < H + size; y += size) for (let x = -size * 2; x < W + size; x += size) {
       if (((x / size) + (y / size)) % 2 === 0) ctx.fillRect(x + off, y + off, size, size);
     }
   } else if (type === "dots") {
-    ctx.globalAlpha = 0.14; ctx.fillStyle = p.accent;
+    ctx.globalAlpha = 0.08; ctx.fillStyle = p.accent;
     const gap = 70, off = (t * 8) % gap;
     for (let y = -gap; y < H + gap; y += gap) for (let x = -gap; x < W + gap; x += gap) { ctx.beginPath(); ctx.arc(x + off, y + off, 7, 0, Math.PI * 2); ctx.fill(); }
   } else if (type === "shapes") {

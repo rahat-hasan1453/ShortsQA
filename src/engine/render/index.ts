@@ -30,7 +30,17 @@ export const TIER = {
   impossible: { bg: "#8E44FF", fg: "#ffffff" },
 } as const;
 
-const HOOKS = ["CAN YOU GET 10/10?", "THE LAST ONE IS IMPOSSIBLE", "DON'T SKIP THE LAST ONE!", "EASY TO IMPOSSIBLE. HOW FAR CAN YOU GO?"];
+/** On-screen hooks per quiz: each says what the viewer has to do (a generic "the last one is impossible" did not). `{n}` is the question count. */
+const HOOKS: Record<string, string[]> = {
+  flags: ["NAME {n} FLAGS. CAN YOU GET {n}/{n}?", "GUESS THE FLAG: EASY TO IMPOSSIBLE", "HOW MANY OF THESE {n} FLAGS DO YOU KNOW?"],
+  capitals: ["NAME THE CAPITAL OF {n} COUNTRIES", "KNOW YOUR CAPITALS? GET {n}/{n}", "GUESS THE CAPITAL: EASY TO IMPOSSIBLE"],
+  "country-shape": ["NAME THE COUNTRY FROM ITS SHAPE", "{n} SHAPES. CAN YOU NAME THEM ALL?", "GUESS THE COUNTRY BY ITS OUTLINE"],
+  math: ["SOLVE {n} PROBLEMS. 3 SECONDS EACH!", "QUICK MATH: CAN YOU GET {n}/{n}?"],
+  "missing-letters": ["FILL IN THE MISSING LETTERS", "GUESS {n} WORDS WITH LETTERS MISSING"],
+  "what-is-it": ["WHAT IS IT? GUESS ALL {n}", "{n} PICTURES. NAME THEM ALL?"],
+  landmarks: ["WHICH COUNTRY IS THIS LANDMARK IN?", "NAME THE COUNTRY OF {n} LANDMARKS"],
+  "real-vs-fake-flag": ["REAL OR FAKE? {n} FLAGS", "SPOT THE FAKE FLAG: CAN YOU GET {n}/{n}?"],
+};
 const WORDING: Record<string, { one: string; many: string; list: string }> = {
   flags: { one: "FLAG", many: "FLAGS", list: "GUESS THE FLAG" },
   capitals: { one: "CAPITAL", many: "CAPITALS", list: "NAME THE CAPITAL" },
@@ -47,7 +57,7 @@ export const wording = (quiz?: string) => WORDING[quiz ?? "flags"] ?? WORDING.fl
 /** "  ·  PART 3" after a heading, or nothing when the part number is off. */
 export const partTag = (spec: { part: number; noPart?: boolean }): string => (spec.noPart ? "" : `  ·  PART ${spec.part}`);
 export const hookText = (spec: { seed: string; twistRegion?: string; quiz?: string }, n = 10): string =>
-  (spec.twistRegion ? `${wording(spec.quiz).many} OF ${spec.twistRegion.toUpperCase()}: CAN YOU GET 10/10?` : createRng(`${spec.seed}|hook`).pick(HOOKS)).replace("10/10", `${n}/${n}`);
+  (spec.twistRegion ? `${wording(spec.quiz).many} OF ${spec.twistRegion.toUpperCase()}: CAN YOU GET {n}/{n}?` : createRng(`${spec.seed}|hook`).pick(HOOKS[spec.quiz ?? "flags"] ?? HOOKS.flags)).replaceAll("{n}", String(n));
 
 export const BAND_LABEL = { easy: "EASY", medium: "MEDIUM", hard: "HARD", impossible: "IMPOSSIBLE" } as const;
 
@@ -130,15 +140,24 @@ export function drawHeader(ctx: Ctx, theme: Theme, q: QuizQuestion, titleOverrid
   ctx.fillStyle = TIER[q.band].fg; ctx.textAlign = "center"; ctx.fillText(label, badge.x + bw / 2, badge.y + 32);
 }
 
-function drawDots(ctx: Ctx, theme: Theme, current: number, done: boolean) {
-  const d = LAYOUT.dots, p = theme.palette;
-  for (let i = 0; i < 10; i++) {
-    const cx = d.x + (d.w / 10) * (i + 0.5), cy = d.y + d.h / 2;
-    ctx.beginPath(); ctx.arc(cx, cy, i === current ? 16 : 11, 0, Math.PI * 2);
-    ctx.globalAlpha = i > current ? 0.3 : 1;
-    ctx.fillStyle = i < current || (i === current && done) ? p.correct : i === current ? p.accent : p.text;
-    ctx.fill(); ctx.globalAlpha = 1;
+/** Progress: 10 segments in the tier colors (the easy-to-impossible ladder), done ones solid, the current one bright and taller, plus "3/10". */
+function drawProgress(ctx: Ctx, f: FrameInput, current: number, done: boolean) {
+  const d = LAYOUT.dots, theme = f.theme, p = theme.palette, qs = f.timeline.spec.questions, n = qs.length || 10;
+  const labelW = 130, gap = 10, barW = d.w - labelW, segW = (barW - gap * (n - 1)) / n, cy = d.y + d.h / 2;
+  for (let i = 0; i < n; i++) {
+    const tier = TIER[qs[i]?.band ?? "easy"], cur = i === current, h = cur ? 30 : 18;
+    const r: Rect = { x: d.x + i * (segW + gap), y: cy - h / 2, w: segW, h };
+    ctx.save();
+    ctx.globalAlpha = i < current || (cur && done) ? 1 : cur ? 0.85 : 0.28;
+    roundRect(ctx, r, h / 2); ctx.fillStyle = i > current ? p.text : tier.bg; ctx.fill();
+    if (cur) { ctx.globalAlpha = 1; ctx.lineWidth = 4; ctx.strokeStyle = "#FFFFFF"; ctx.stroke(); }
+    ctx.restore();
   }
+  const label = `${current + 1}/${n}`;
+  ctx.save(); ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  ctx.font = themeFont(theme, "numbers", fitText((x) => { ctx.font = themeFont(theme, "numbers", x); return ctx.measureText(label).width; }, labelW - 36, 52, 28));
+  haloText(ctx, label, d.x + d.w - 16, cy + 2, "#FFFFFF", "#000000", 7); // inset: the outline and glyph overhang must stay left of the safe margin
+  ctx.restore();
 }
 
 /** Capitals quiz: the country name on a dark band along the bottom of the flag card. */
@@ -397,7 +416,7 @@ export function drawFrame(ctx: Ctx, f: FrameInput, t: number): void {
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     const fitLine = (text: string, role: "title" | "body", max: number) =>
       fitText((x) => { ctx.font = themeFont(theme, role, x); return ctx.measureText(text).width; }, LAYOUT.hook.w - 80, max, 24);
-    const cta = "COMMENT YOUR SCORE!", follow = timeline.spec.noPart ? "Follow for more!" : `Follow for part ${timeline.spec.part + 1}`;
+    const cta = "COMMENT YOUR SCORE!", follow = timeline.spec.noPart ? "SUBSCRIBE for more!" : `SUBSCRIBE for part ${timeline.spec.part + 1}`;
     ctx.font = themeFont(theme, "title", fitLine(cta, "title", 60)); haloText(ctx, cta, LAYOUT.hook.x + LAYOUT.hook.w / 2, LAYOUT.hook.y + LAYOUT.hook.h + 20, "#FFD400");
     ctx.fillStyle = p.accent; ctx.font = themeFont(theme, "body", fitLine(follow, "body", 48));
     ctx.fillText(follow, LAYOUT.hook.x + LAYOUT.hook.w / 2, LAYOUT.hook.y + LAYOUT.hook.h + 100);
@@ -406,7 +425,7 @@ export function drawFrame(ctx: Ctx, f: FrameInput, t: number): void {
   } else if (q) {
     drawTopline(ctx, theme, timeline.spec);
     const style = timeline.spec.answerStyle;
-    drawHeader(ctx, theme, q, style === "list" ? wording(timeline.spec.quiz).list : `${wording(timeline.spec.quiz).one} ${q.index + 1}/10`);
+    drawHeader(ctx, theme, q, style === "list" ? `${wording(timeline.spec.quiz).list}  ${q.index + 1}/10` : `${wording(timeline.spec.quiz).one} ${q.index + 1}/10`); // the list style has no progress bar, so its heading carries the count
     const look = lookOf(theme), lay = styleRects(style, look.flagSize), card = lay.flagCard;
     if (scene.kind === "diffUp") {
       drawLevelUp(ctx, f, q, (tt - scene.start) / (scene.end - scene.start), tt);
@@ -449,7 +468,7 @@ export function drawFrame(ctx: Ctx, f: FrameInput, t: number): void {
       }
       if (q.fact && scene.factAt !== undefined && tt >= scene.factAt) drawFactPanel(ctx, f, q.fact, style, Math.min(1, (tt - scene.factAt) / 0.2));
     }
-    if (style !== "list") drawDots(ctx, theme, q.index, scene.kind === "reveal");
+    if (style !== "list") drawProgress(ctx, f, q.index, scene.kind === "reveal");
   }
   if (f.safeOverlay) {
     ctx.fillStyle = "rgba(255,0,0,0.25)";
