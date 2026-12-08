@@ -100,3 +100,19 @@ test("the new looks draw: circle and sharp cards differ from the default frame",
   const base = await shot(undefined), circle = await shot({ flagSize: "large", flagShape: "circle", timer: "auto" }), bar = await shot({ flagSize: "large", flagShape: "rounded", timer: "bar" }), small = await shot({ flagSize: "small", flagShape: "rounded", timer: "auto" });
   expect(new Set([base, circle, bar, small, noBorder, noOutline, xl]).size).toBe(7);
 });
+
+test("capitals and country-shape Shorts stay inside the safe zone (zoom-in, impossible frame, capital label, score pills)", async ({ page }) => {
+  await page.goto(url("theme=arctic-ice&seed=demo"));
+  await waitReady(page);
+  for (const quiz of ["capitals", "country-shape"]) {
+    await page.evaluate((q) => (window as any).__debug.setQuiz(q), quiz);
+    for (const theme of ["arctic-ice", "retro-arcade", "quiz-burst"]) {
+      for (const style of ["open", "options", "list"]) {
+        for (const at of ["timer:0:0.1", "timer:9:1.5", "reveal:4:0.2", "reveal:9:0.3", "outro:1.5"]) {
+          const diff = await page.evaluate(([t, a, s]) => (window as any).__debug.marginDiff(t, "demo", a, s), [theme, at, style]);
+          expect(diff, `${quiz} ${theme} ${style} ${at}`).toBe(0);
+        }
+      }
+    }
+  }
+});

@@ -10,7 +10,7 @@ import { applyReveal, drawConfetti } from "./reveal";
 import { fitText, layoutText, type TextLayout } from "./text";
 import { drawRingTimer, drawTimer } from "./timer";
 import { CTA_BANNER, ctaAt } from "../timeline";
-import { drawLandscapeFrame } from "./landscape";
+import { drawLandscapeFrame, scoreTiers } from "./landscape";
 
 export interface FrameInput {
   timeline: Timeline;
@@ -52,6 +52,20 @@ const WORDING: Record<string, { one: string; many: string; list: string }> = {
   "real-vs-fake-flag": { one: "FLAG", many: "FLAGS", list: "REAL OR FAKE?" },
 };
 export const wording = (quiz?: string) => WORDING[quiz ?? "flags"] ?? WORDING.flags;
+
+/** One accent per quiz format (the series pill at the top), so viewers can tell the formats apart at a glance: warm yellow flags, light blue capitals, dark purple shapes. */
+export const FORMAT_ACCENT: Record<string, { bg: string; fg: string }> = {
+  flags: { bg: "#FFC83D", fg: "#2a1d00" },
+  capitals: { bg: "#7CC8FF", fg: "#06263d" },
+  "country-shape": { bg: "#5B2A86", fg: "#FFFFFF" },
+  landmarks: { bg: "#2ECC71", fg: "#07301a" },
+  math: { bg: "#FF7A45", fg: "#2b0d00" },
+  "missing-letters": { bg: "#FF5FA2", fg: "#33001a" },
+  "what-is-it": { bg: "#3DDBD9", fg: "#00302f" },
+  "real-vs-fake-flag": { bg: "#FF3B30", fg: "#FFFFFF" },
+};
+export const formatAccent = (quiz?: string) => FORMAT_ACCENT[quiz ?? "flags"] ?? FORMAT_ACCENT.flags;
+const easeOut = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 
 /** `n` is the number of questions (10 in Shorts, about 30 in long videos). */
 /** "  ·  PART 3" after a heading, or nothing when the part number is off. */
@@ -123,13 +137,15 @@ export function layoutReveal(ctx: Ctx, theme: Theme, name: string): TextLayout {
   return layoutIn(ctx, theme, name, LAYOUT.flagCard, 110, 44);
 }
 
-export function drawHeader(ctx: Ctx, theme: Theme, q: QuizQuestion, titleOverride?: string, h: Rect = LAYOUT.header) {
+/** `fallback` is a shorter title used when `titleOverride` does not fit next to the badge even at the smallest size (wide fonts). */
+export function drawHeader(ctx: Ctx, theme: Theme, q: QuizQuestion, titleOverride?: string, h: Rect = LAYOUT.header, fallback?: string) {
   const p = theme.palette;
   ctx.textBaseline = "middle"; ctx.textAlign = "left";
   const label = BAND_LABEL[q.band];
   ctx.font = themeFont(theme, "body", 40);
   const bw = ctx.measureText(label).width + 56;
-  const title = titleOverride ?? `FLAG ${q.index + 1}/10`;
+  let title = titleOverride ?? `FLAG ${q.index + 1}/10`;
+  if (fallback) { ctx.font = themeFont(theme, "title", 34); if (ctx.measureText(title).width > h.w - bw - 30) title = fallback; ctx.font = themeFont(theme, "body", 40); }
   // Shrink the title so wide fonts never run into the difficulty badge.
   const px = fitText((x) => { ctx.font = themeFont(theme, "title", x); return ctx.measureText(title).width; }, h.w - bw - 30, 72, 34);
   ctx.font = themeFont(theme, "title", px);
@@ -143,7 +159,7 @@ export function drawHeader(ctx: Ctx, theme: Theme, q: QuizQuestion, titleOverrid
 /** Progress: 10 segments in the tier colors (the easy-to-impossible ladder), done ones solid, the current one bright and taller, plus "3/10". */
 function drawProgress(ctx: Ctx, f: FrameInput, current: number, done: boolean) {
   const d = LAYOUT.dots, theme = f.theme, p = theme.palette, qs = f.timeline.spec.questions, n = qs.length || 10;
-  const labelW = 130, gap = 10, barW = d.w - labelW, segW = (barW - gap * (n - 1)) / n, cy = d.y + d.h / 2;
+  const labelW = 160, gap = 10, barW = d.w - labelW, segW = (barW - gap * (n - 1)) / n, cy = d.y + d.h / 2;
   for (let i = 0; i < n; i++) {
     const tier = TIER[qs[i]?.band ?? "easy"], cur = i === current, h = cur ? 30 : 18;
     const r: Rect = { x: d.x + i * (segW + gap), y: cy - h / 2, w: segW, h };
@@ -155,7 +171,7 @@ function drawProgress(ctx: Ctx, f: FrameInput, current: number, done: boolean) {
   }
   const label = `${current + 1}/${n}`;
   ctx.save(); ctx.textAlign = "right"; ctx.textBaseline = "middle";
-  ctx.font = themeFont(theme, "numbers", fitText((x) => { ctx.font = themeFont(theme, "numbers", x); return ctx.measureText(label).width; }, labelW - 36, 52, 28));
+  ctx.font = themeFont(theme, "numbers", fitText((x) => { ctx.font = themeFont(theme, "numbers", x); return ctx.measureText(label).width; }, labelW - 50, 52, 28));
   haloText(ctx, label, d.x + d.w - 16, cy + 2, "#FFFFFF", "#000000", 7); // inset: the outline and glyph overhang must stay left of the safe margin
   ctx.restore();
 }
@@ -197,7 +213,7 @@ export function drawFlagCard(ctx: Ctx, f: FrameInput, q: QuizQuestion, showFlag:
     const sh = f.assets.shapes.get(q.iso2 ?? "");
     if (!sh) throw new AssetError(`outline missing for ${q.iso2}`);
     const box: Rect = inset(c, pad);
-    const k = Math.min((box.w - 70) / sh.w, (box.h - 70) / sh.h);
+    const k = Math.min((box.w - 28) / sh.w, (box.h - 28) / sh.h); // the outline fills the card: small margins, so the shape reads on a phone
     ctx.save(); shapePath(ctx, box, shape, r2); ctx.clip();
     ctx.translate(box.x + (box.w - sh.w * k) / 2, box.y + (box.h - sh.h * k) / 2); ctx.scale(k, k);
     ctx.lineJoin = "round";
@@ -205,10 +221,10 @@ export function drawFlagCard(ctx: Ctx, f: FrameInput, q: QuizQuestion, showFlag:
       const flag = f.assets.flags.get(q.iso2 ?? "");
       if (!flag) throw new AssetError(`flag bitmap missing for ${q.iso2}`);
       ctx.save(); ctx.clip(sh.path); ctx.drawImage(flag, 0, 0, sh.w, sh.h); ctx.restore();
-      ctx.lineWidth = 3 / k; ctx.strokeStyle = "#FFFFFF"; ctx.stroke(sh.path);
+      ctx.lineWidth = 6 / k; ctx.strokeStyle = "#FFFFFF"; ctx.stroke(sh.path);
     } else {
       ctx.fillStyle = f.theme.palette.text; ctx.fill(sh.path);
-      ctx.lineWidth = 3 / k; ctx.strokeStyle = f.theme.palette.bgFrom; ctx.stroke(sh.path);
+      ctx.lineWidth = 7 / k; ctx.strokeStyle = f.theme.palette.bgFrom; ctx.stroke(sh.path); // a clear edge around islands and thin coastlines
     }
     ctx.restore();
     return;
@@ -272,8 +288,9 @@ export function drawThinBar(ctx: Ctx, theme: Theme, r: Rect, progress: number) {
   ctx.restore();
 }
 
-export function drawOptions(ctx: Ctx, theme: Theme, q: QuizQuestion, reveal: boolean, rows: { x: number; y: number; w: number; h: number; gap: number } = styleRects("options", "medium").rows!) {
-  const { x, y, w, h, gap } = rows, p = theme.palette, o = q.options!;
+/** `r` = seconds since the reveal started (the correct row flashes white for 0.4 s). */
+export function drawOptions(ctx: Ctx, theme: Theme, q: QuizQuestion, reveal: boolean, rows: { x: number; y: number; w: number; h: number; gap: number } = styleRects("options", "medium").rows!, r = 1) {
+  const { x, y, w, h, gap } = rows, p = theme.palette, o = q.options!, revealT = r;
   o.names.forEach((name, i) => {
     const r: Rect = { x, y: y + i * (h + gap), w, h };
     const isRight = i === o.correct;
@@ -288,17 +305,22 @@ export function drawOptions(ctx: Ctx, theme: Theme, q: QuizQuestion, reveal: boo
     ctx.font = themeFont(theme, "body", px); ctx.textAlign = "left"; ctx.fillStyle = reveal && isRight ? "#FFFFFF" : p.text;
     ctx.fillText(name, cx + cr + 24, cy + 2);
     if (reveal && isRight) { ctx.textAlign = "right"; ctx.font = themeFont(theme, "title", 64); ctx.fillText("\u2713", r.x + w - 28, cy + 2); }
+    if (reveal && isRight && revealT < 0.4) { roundRect(ctx, inset(r, 4), 26); ctx.globalAlpha = 1 - revealT / 0.4; ctx.lineWidth = 8; ctx.strokeStyle = "#FFFFFF"; ctx.stroke(); }
     ctx.restore();
   });
 }
 
-function drawList(ctx: Ctx, f: FrameInput, q: QuizQuestion, reveal: boolean) {
+function drawList(ctx: Ctx, f: FrameInput, q: QuizQuestion, reveal: boolean, revealT = 1) {
   const { x, y, rowH, count } = styleRects("list", lookOf(f.theme).flagSize).list!, specQs = f.timeline.spec.questions, theme = f.theme;
   ctx.save(); ctx.textBaseline = "middle"; ctx.textAlign = "left";
   for (let i = 0; i < count; i++) {
     const cy = y + i * rowH + rowH / 2, done = i < q.index || (i === q.index && reveal);
     const tier = TIER[specQs[i].band];
-    if (i === q.index) { roundRect(ctx, { x, y: y + i * rowH + 3, w: 760, h: rowH - 6 }, 22); ctx.fillStyle = tier.bg; ctx.globalAlpha = 0.28; ctx.fill(); ctx.globalAlpha = 1; }
+    if (i === q.index) {
+      roundRect(ctx, { x, y: y + i * rowH + 3, w: 760, h: rowH - 6 }, 22); ctx.fillStyle = tier.bg; ctx.globalAlpha = 0.28; ctx.fill();
+      if (reveal && revealT < 0.4) { ctx.globalAlpha = 0.6 * (1 - revealT / 0.4); ctx.fillStyle = "#FFFFFF"; ctx.fill(); } // flash on the answer
+      ctx.globalAlpha = 1;
+    }
     // Tier-colored number badge: viewers see the easy-to-impossible ladder before it happens.
     const r = rowH / 2 - 8, bx = x + 8 + r;
     ctx.globalAlpha = done || i === q.index ? 1 : 0.55;
@@ -338,11 +360,14 @@ function drawHook(ctx: Ctx, f: FrameInput, alpha: number, pop = 1) {
 }
 
 /** Persistent series line shown above every question (like "ASIA: EASY TO IMPOSSIBLE #38"). */
-function drawTopline(ctx: Ctx, theme: Theme, spec: { part: number; noPart?: boolean }) {
-  const r = LAYOUT.topline, text = `EASY TO IMPOSSIBLE${partTag(spec)}`;
-  const px = fitText((x) => { ctx.font = themeFont(theme, "body", x); return ctx.measureText(text).width; }, r.w - 20, 36, 22);
-  ctx.save(); ctx.font = themeFont(theme, "body", px); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = theme.palette.text; ctx.globalAlpha = 0.8;
-  ctx.fillText(text, r.x + r.w / 2, r.y + r.h / 2);
+function drawTopline(ctx: Ctx, theme: Theme, spec: { part: number; noPart?: boolean; quiz?: string }) {
+  const r = LAYOUT.topline, text = `EASY TO IMPOSSIBLE${partTag(spec)}`, acc = formatAccent(spec.quiz);
+  const px = fitText((x) => { ctx.font = themeFont(theme, "body", x); return ctx.measureText(text).width; }, r.w - 80, 32, 20);
+  ctx.save(); ctx.font = themeFont(theme, "body", px);
+  const pw = Math.min(r.w, ctx.measureText(text).width + 56), pill: Rect = { x: r.x + (r.w - pw) / 2, y: r.y + 4, w: pw, h: r.h - 8 };
+  roundRect(ctx, pill, pill.h / 2); ctx.fillStyle = acc.bg; ctx.fill();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = acc.fg;
+  ctx.fillText(text, r.x + r.w / 2, r.y + r.h / 2 + 1);
   ctx.restore();
 }
 
@@ -393,6 +418,24 @@ function drawLevelUp(ctx: Ctx, f: FrameInput, q: QuizQuestion, k: number, tt: nu
   ctx.restore();
 }
 
+/** Shorts outro: the four score tiers as small pills that pop in one after another (the long video has a full score screen instead). */
+function drawScoreRows(ctx: Ctx, f: FrameInput, into: number) {
+  const n = f.timeline.spec.questions.length || 10, tiers = scoreTiers(n), colors = [TIER.easy, TIER.medium, TIER.hard, TIER.impossible];
+  const x0 = 160, w = 760, gap = 12, cols = 2, pw = (w - gap) / cols, ph = 66, y0 = 1430;
+  tiers.slice().reverse().forEach((t, j) => {
+    const i = tiers.length - 1 - j, show = easeOut(into * 4 - j * 0.5);
+    if (show <= 0) return;
+    const box: Rect = { x: x0 + (j % cols) * (pw + gap), y: y0 + Math.floor(j / cols) * (ph + gap) + (1 - show) * 20, w: pw, h: ph };
+    ctx.save(); ctx.globalAlpha = show;
+    roundRect(ctx, box, ph / 2); ctx.fillStyle = colors[i].bg; ctx.fill();
+    const text = `${t.from === t.to ? t.to : `${t.from}-${t.to}`}: ${t.label}`;
+    ctx.fillStyle = colors[i].fg; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = themeFont(f.theme, "title", fitText((x) => { ctx.font = themeFont(f.theme, "title", x); return ctx.measureText(text).width; }, pw - 40, 38, 20));
+    ctx.fillText(text, box.x + pw / 2, box.y + ph / 2 + 2);
+    ctx.restore();
+  });
+}
+
 export const renderStats = { frames: 0 };
 
 export function drawFrame(ctx: Ctx, f: FrameInput, t: number): void {
@@ -420,12 +463,13 @@ export function drawFrame(ctx: Ctx, f: FrameInput, t: number): void {
     ctx.font = themeFont(theme, "title", fitLine(cta, "title", 60)); haloText(ctx, cta, LAYOUT.hook.x + LAYOUT.hook.w / 2, LAYOUT.hook.y + LAYOUT.hook.h + 20, "#FFD400");
     ctx.fillStyle = p.accent; ctx.font = themeFont(theme, "body", fitLine(follow, "body", 48));
     ctx.fillText(follow, LAYOUT.hook.x + LAYOUT.hook.w / 2, LAYOUT.hook.y + LAYOUT.hook.h + 100);
+    drawScoreRows(ctx, f, into);
     const fade = (into - (len - 0.5)) / 0.5; // loop-friendly: fade into the hook frame
     if (fade > 0) drawHook(ctx, f, Math.min(1, fade));
   } else if (q) {
     drawTopline(ctx, theme, timeline.spec);
     const style = timeline.spec.answerStyle;
-    drawHeader(ctx, theme, q, style === "list" ? `${wording(timeline.spec.quiz).list}  ${q.index + 1}/10` : `${wording(timeline.spec.quiz).one} ${q.index + 1}/10`); // the list style has no progress bar, so its heading carries the count
+    drawHeader(ctx, theme, q, style === "list" ? `${wording(timeline.spec.quiz).list}  ${q.index + 1}/10` : `${wording(timeline.spec.quiz).one} ${q.index + 1}/10`, LAYOUT.header, style === "list" ? wording(timeline.spec.quiz).list : undefined); // the list style has no progress bar, so its heading carries the count
     const look = lookOf(theme), lay = styleRects(style, look.flagSize), card = lay.flagCard;
     if (scene.kind === "diffUp") {
       drawLevelUp(ctx, f, q, (tt - scene.start) / (scene.end - scene.start), tt);
@@ -439,8 +483,16 @@ export function drawFrame(ctx: Ctx, f: FrameInput, t: number): void {
         lay.lines.forEach((l, i) => haloText(ctx, l, box.x + box.w / 2, y0 + i * lh, "#FFFFFF", "#000000", 8));
       }
     } else if (scene.kind === "timer") {
+      const zs = 0.86 + 0.14 * easeOut((tt - scene.start) / 0.3), zx = card.x + card.w / 2, zy = card.y + card.h / 2; // the picture zooms in as it appears (only ever smaller than the card, so it stays in the safe zone)
+      ctx.save(); ctx.translate(zx, zy); ctx.scale(zs, zs); ctx.translate(-zx, -zy);
       drawFlagCard(ctx, f, q, true, undefined, card, tt, 0.1 + 0.75 * Math.min(1, (tt - scene.start) / (scene.end - scene.start)));
       drawPrompt(ctx, theme, q, card);
+      if (q.band === "impossible") { // the last question looks different: a pulsing purple frame
+        const shape = look.flagShape, c = cardRect(card, shape);
+        shapePath(ctx, inset(c, 6), shape, 30); ctx.lineWidth = 12; ctx.strokeStyle = TIER.impossible.bg;
+        ctx.globalAlpha = 0.75 + 0.25 * Math.sin(tt * 7); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      ctx.restore();
       const dur = scene.end - scene.start, prog = (tt - scene.start) / dur;
       if (style === "open") drawTimer(ctx, look.timer === "auto" ? theme : { ...theme, timer: { ...theme.timer, style: look.timer } }, prog, dur, tt);
       else {
@@ -455,15 +507,25 @@ export function drawFrame(ctx: Ctx, f: FrameInput, t: number): void {
         ctx.save();
         const box = LAYOUT.reveal;
         const { alpha, clipFrac } = applyReveal(ctx, theme.reveal.style, r, box.x + box.w / 2, box.y + box.h / 2);
+        const bump = r < 0.5 ? 1 + 0.05 * Math.sin((r / 0.5) * Math.PI) : 1, bx = box.x + box.w / 2, by = box.y + box.h / 2; // a small pop after the theme's own entrance (5 %, so it stays in the safe zone)
+        ctx.translate(bx, by); ctx.scale(bump, bump); ctx.translate(-bx, -by);
         ctx.globalAlpha = alpha;
         if (clipFrac < 1) { ctx.beginPath(); ctx.rect(box.x, box.y, box.w * clipFrac, box.h); ctx.clip(); }
-        const lay = layoutIn(ctx, theme, q.name, box, 120, 40);
-        drawLines(ctx, theme, lay, box, p.correct, { haloColor: p.bgFrom });
+        let nameBox = box;
+        if (q.prompt) { // capitals: the country and its capital together, the capital biggest
+          const label = `CAPITAL OF ${q.prompt.toUpperCase()}`;
+          ctx.font = themeFont(theme, "body", fitText((x) => { ctx.font = themeFont(theme, "body", x); return ctx.measureText(label).width; }, box.w - 60, 40, 22));
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          haloText(ctx, label, bx, box.y + 22, formatAccent(timeline.spec.quiz).bg, "#000000", 7);
+          nameBox = { ...box, y: box.y + 46, h: box.h - 46 };
+        }
+        const lay = layoutIn(ctx, theme, q.name, nameBox, 120, 40);
+        drawLines(ctx, theme, lay, nameBox, p.correct, { haloColor: p.bgFrom });
         ctx.restore();
         drawConfetti(ctx, theme, q.index, r);
       } else {
         if (look.timer === "bar") drawThinBar(ctx, theme, lay.bar, 1);
-        if (style === "options") drawOptions(ctx, theme, q, true, lay.rows); else drawList(ctx, f, q, true);
+        if (style === "options") drawOptions(ctx, theme, q, true, lay.rows, r); else drawList(ctx, f, q, true, r);
         drawConfetti(ctx, theme, q.index, r);
       }
       if (q.fact && scene.factAt !== undefined && tt >= scene.factAt) drawFactPanel(ctx, f, q.fact, style, Math.min(1, (tt - scene.factAt) / 0.2));

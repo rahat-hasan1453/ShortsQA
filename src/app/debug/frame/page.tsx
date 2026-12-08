@@ -39,15 +39,19 @@ export default function DebugFrame() {
     const params = new URLSearchParams(window.location.search);
     let manifestP: Promise<Manifest> | null = null;
     const cache = new Map<string, Prepared>();
+    /** Which quiz the Shorts helpers draw (?quiz=capitals, or __debug.setQuiz); flags by default. */
+    let quiz = (params.get("quiz") ?? "flags") as QuizKind;
     const prepare = async (themeId: string, seed: string, style: "open" | "options" | "list" = "open", look?: Look): Promise<Prepared> => {
-      const key = `${themeId}|${seed}|${style}|${JSON.stringify(look ?? null)}`;
+      const key = `${quiz}|${themeId}|${seed}|${style}|${JSON.stringify(look ?? null)}`;
       if (cache.has(key)) return cache.get(key)!;
       manifestP ??= fetch("/audio/af_heart/manifest.json").then((r) => r.json());
       const clips = makeClipIndex(await manifestP, "af_heart");
       const theme = withLook(themes.find((t) => t.id === themeId)!, look);
-      const spec = buildQuiz({ seed, themeId, answerStyle: style, countries, themes, voice: flagsVoice, clipMs: (t) => clips.ms(t) });
-      const timeline = buildTimeline(spec, { clipMs: (t) => clips.ms(t), voice: flagsVoice });
-      const assets = await loadAssets(theme, spec.questions.flatMap((q) => (q.iso2 ? [q.iso2] : [])), spec.questions.flatMap((q) => (q.iso2 && q.fakeHue ? [{ iso2: q.iso2, hue: q.fakeHue }] : [])));
+      const voice = quiz === "flags" ? flagsVoice : voiceFor(quiz);
+      const shapeIso2 = quiz === "country-shape" ? await fetch("/shapes.json").then((r) => r.json()).then((o: Record<string, { ok?: boolean }>) => new Set(Object.keys(o).filter((k) => o[k].ok !== false))) : undefined;
+      const spec = buildQuiz({ ...(quiz === "flags" ? {} : { quiz }), shapeIso2, seed, themeId, answerStyle: style, countries, themes, voice, words, landmarks, pictures, clipMs: (t) => clips.ms(t) });
+      const timeline = buildTimeline(spec, { clipMs: (t) => clips.ms(t), voice });
+      const assets = await loadAssets(theme, spec.questions.flatMap((q) => (q.iso2 && !q.image ? [q.iso2] : [])), spec.questions.flatMap((q) => (q.iso2 && q.fakeHue ? [{ iso2: q.iso2, hue: q.fakeHue }] : [])), spec.questions.flatMap((q) => (q.image ? [q.image] : [])), spec.questions.flatMap((q) => (q.shape && q.iso2 ? [q.iso2] : [])));
       const p = { timeline, assets, theme };
       cache.set(key, p);
       return p;
@@ -75,6 +79,7 @@ export default function DebugFrame() {
     };
     (window as any).__debug = {
       themes: themes.map((t) => t.id),
+      setQuiz: (q: QuizKind) => { quiz = q; },
       names: countries.map((c) => c.name),
       render: (themeId: string, seed: string, at: string, style: "open" | "options" | "list" = "open", look?: Look) => render(ref.current!, themeId, seed, at, {}, style, look).then((p) => p.assets.warnings),
       marginDiff: async (themeId: string, seed: string, at: string, style: "open" | "options" | "list" = "open", look?: Look) => {
