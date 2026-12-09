@@ -34,13 +34,13 @@
   "revealCorrect": [
    "{answer}.",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Got it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Did you get it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Nice if you got it!",
    "{answer}!",
-   "{answer}.",
+   "{answer}! How fast were you?",
    "{answer}!"
   ],
   "transition": [
@@ -61,7 +61,7 @@
    "Things are about to get tricky!"
   ],
   "outro": [
-   "Comment your score below, I'm curious!",
+   "Comment your score, then try to beat it!",
    "How many did you get? Tell me in the comments!",
    "Follow for part {part} of the capitals challenge!",
    "Share this with a friend and see who scores higher!",
@@ -132,13 +132,13 @@
   "revealCorrect": [
    "{answer}.",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Got it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Did you get it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Nice if you got it!",
    "{answer}!",
-   "{answer}.",
+   "{answer}! How fast were you?",
    "{answer}!"
   ],
   "transition": [
@@ -159,7 +159,7 @@
    "Things are about to get tricky!"
   ],
   "outro": [
-   "Comment your score below, I'm curious!",
+   "Comment your score, then try to beat it!",
    "How many fakes did you catch? Tell me in the comments!",
    "Follow for part {part} of the real or fake challenge!",
    "Share this with a friend and see who spots more fakes!",

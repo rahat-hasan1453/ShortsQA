@@ -1,6 +1,6 @@
 import { createRng } from "./rng";
 import { buildTimeline, DurationError } from "./timeline";
-import { lineDurationMs, numberWords, slotValues, type Slots } from "./lines";
+import { lineById, lineDurationMs, numberWords, slotValues, type Slots } from "./lines";
 import type { AnswerStyle, Band, Profile, QuizKind, Country, QuizQuestion, QuizSpec, Theme, VoiceLines, WordItem, LandmarkItem, PictureItem } from "./types";
 
 export const bandOf = (d: number): Band => (d <= 2 ? "easy" : d === 3 ? "medium" : d === 4 ? "hard" : "impossible");
@@ -177,6 +177,14 @@ const hasEnough = (pool: Country[], diff: (c: Country) => number = (c) => c.flag
 
 /** Target total duration; Shorts leave 0.6 s of headroom below the 59 s hard limit, long videos stay near 8 minutes. */
 const TARGET_SEC = { short: 58.4, long: 480 } as const;
+/** The on-screen hook says what the voice says: its first sentence, or the whole line when that sentence is too short to
+ *  stand alone ("Quick!"). Slots become digits ("Can you name all 10 flags?"). Few words fill the hook box in big letters. */
+export function hookScreenText(line: string, values: Record<string, string>): string {
+  const filled = line.replace(/\{(\w+)\}/g, (m, k: string) => values[k] ?? m).replace(/\s+/g, " ").trim();
+  const first = filled.match(/^.+?[.?!](?=\s|$)/)?.[0] ?? filled;
+  return [...first].length >= 12 ? first : filled;
+}
+
 /** [line-length scale, number of fun facts], tried in order until the video fits. */
 const ATTEMPTS: Record<Profile, [number, number, boolean?, number?][]> = {
   short: [[1, 2], [1, 1], [0.75, 1], [0.5, 1], [1, 1, false, 3500], [0.5, 1, false, 3500], [1, 0], [0.75, 0], [0.5, 0], [0, 0], [0, 0, true]],
@@ -268,6 +276,7 @@ function buildAttempt(input: BuildInput, scale: number, nFacts = 0, noLike = fal
   };
   const gen = { ...slotValues(draft), total: numberWords(picked.length) };
   draft.hookLineId = fit("intro", gen, 3000, shortOnly);
+  draft.hookScreen = hookScreenText(lineById(voice, draft.hookLineId), { total: String(picked.length), part: String(part), region: twistRegion ?? "" });
   draft.outroLineId = fit("outro", gen, 3500, shortOnly);
   for (const i of diffUpBefore) draft.difficultyUpLineIds[i] = fit("difficultyUp", gen, 1300);
   if (profile === "short" && !noLike) { // the like / subscribe / last-question calls to action (spoken with the banners before questions 4, 7 and 10)
@@ -282,7 +291,7 @@ function buildAttempt(input: BuildInput, scale: number, nFacts = 0, noLike = fal
     const q: QuizQuestion = { index, ...base, band, revealLineId: "" };
     if (draft.answerStyle === "options") q.options = options();
     const slots = slotValues(draft, q);
-    q.revealLineId = fit("revealCorrect", slots, 1400, (l) => (l.match(/\{answer\}/g) ?? []).length === 1 && !/\byes\b/i.test(l));
+    q.revealLineId = fit("revealCorrect", slots, 2100, (l) => (l.match(/\{answer\}/g) ?? []).length === 1 && !/\byes\b/i.test(l));
     if (scale > 0 && profile === "short") { // scale 0 = bare-bones attempt without optional lines
       // Shorts: the task is said once (question 1), then only the answers are spoken. Counting every question ("Flag two") sounded robotic.
       if (index === 0) q.askLineId = fit("ask", slots, 1600, noSlots);

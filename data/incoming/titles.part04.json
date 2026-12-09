@@ -3,11 +3,11 @@
     "format": "capitals",
     "titles": [
       "Can You Name All {n} Capitals? 🏛️",
-      "Only 1% Can Name These {region} Capitals",
-      "The Last Capital Is Impossible 😈",
+      "Only 1% Get All {n} Capitals. Can You? 🧠",
+      "Can You Get {n}/{n} on This Capitals Quiz? 🏛️",
       "Score {n}/{n} and You're a Geography Genius",
       "Capital Cities Quiz: {level} Edition",
-      "Name the Capital in 5 Seconds ⏱️",
+      "Can You Name the Capitals of These {n} Countries? 🏛️",
       "Think You Know {region}? Name the Capitals 🌍",
       "Everyone Mixes Up These Capitals 😬",
       "Geography Nerds: {n} Capital Cities Test",
@@ -28,7 +28,7 @@
       "Many Slip on Question 5 — Do You?",
       "Every Capital Here Is in {region} 📍",
       "Up for a Challenge? World Capitals Quiz 🌐",
-      "Fill In the Capital: {n} Countries, 5 Seconds",
+      "How Many of These {n} Capitals Do You Know? 🌍",
       "Quiz Time: {category} Capitals Edition",
       "Prove You're a Geography Pro 😏",
       "Try These {n} Capitals Without Hints"

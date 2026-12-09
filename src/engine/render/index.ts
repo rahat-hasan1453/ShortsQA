@@ -7,7 +7,7 @@ import { drawBackground, type Ctx } from "./background";
 import { H, LAYOUT, SAFE, styleRects, W, type Rect } from "./layout";
 import { DEFAULT_LOOK, type FlagShape, type Look } from "../look";
 import { applyReveal, drawConfetti } from "./reveal";
-import { fitText, layoutText, type TextLayout } from "./text";
+import { fitText, layoutBlock, layoutText, type TextLayout } from "./text";
 import { drawRingTimer, drawTimer } from "./timer";
 import { CTA_BANNER, ctaAt } from "../timeline";
 import { drawLandscapeFrame, scoreTiers } from "./landscape";
@@ -70,8 +70,9 @@ const easeOut = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 /** `n` is the number of questions (10 in Shorts, about 30 in long videos). */
 /** "  ·  PART 3" after a heading, or nothing when the part number is off. */
 export const partTag = (spec: { part: number; noPart?: boolean }): string => (spec.noPart ? "" : `  ·  PART ${spec.part}`);
-export const hookText = (spec: { seed: string; twistRegion?: string; quiz?: string }, n = 10): string =>
-  (spec.twistRegion ? `${wording(spec.quiz).many} OF ${spec.twistRegion.toUpperCase()}: CAN YOU GET {n}/{n}?` : createRng(`${spec.seed}|hook`).pick(HOOKS[spec.quiz ?? "flags"] ?? HOOKS.flags)).replaceAll("{n}", String(n));
+export const hookText = (spec: { seed: string; twistRegion?: string; quiz?: string; hookScreen?: string }, n = 10): string =>
+  spec.hookScreen ? spec.hookScreen.toUpperCase() // says what the voice says
+    : (spec.twistRegion ? `${wording(spec.quiz).many} OF ${spec.twistRegion.toUpperCase()}: CAN YOU GET {n}/{n}?` : createRng(`${spec.seed}|hook`).pick(HOOKS[spec.quiz ?? "flags"] ?? HOOKS.flags)).replaceAll("{n}", String(n));
 
 export const BAND_LABEL = { easy: "EASY", medium: "MEDIUM", hard: "HARD", impossible: "IMPOSSIBLE" } as const;
 
@@ -352,10 +353,11 @@ function drawHook(ctx: Ctx, f: FrameInput, alpha: number, pop = 1) {
   ctx.save(); ctx.globalAlpha = alpha;
   const box = LAYOUT.hook, cx = box.x + box.w / 2, cy = box.y + box.h / 2;
   ctx.translate(cx, cy); ctx.scale(pop, pop); ctx.translate(-cx, -cy);
-  const lay = layoutIn(ctx, f.theme, hookText(spec), box, 150, 56, true);
+  // The hook is the first thing a scroller sees, so it fills its box: up to four lines as big as they fit, not two small ones.
+  const lay = layoutBlock((s, px) => { ctx.font = themeFont(f.theme, "title", px); return ctx.measureText(s).width; }, hookText(spec), box.w - 60, box.h - 80, 170, 40);
   drawLines(ctx, f.theme, lay, box, f.theme.palette.text, { useFill: true });
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = f.theme.palette.accent;
-  ctx.font = themeFont(f.theme, "body", 52); ctx.fillText(`10 ${wording(spec.quiz).many}${partTag(spec)}`, cx, box.y + box.h + 30);
+  ctx.font = themeFont(f.theme, "body", 64); ctx.fillText(`10 ${wording(spec.quiz).many}${partTag(spec)}`, cx, box.y + box.h + 50);
   ctx.restore();
 }
 
