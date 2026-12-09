@@ -116,3 +116,22 @@ test("capitals and country-shape Shorts stay inside the safe zone (zoom-in, impo
     }
   }
 });
+
+test.describe("upload thumbnails", () => {
+  const cases: [string, string, "short" | "long"][] = [
+    ["flags", "game-show", "short"], ["capitals", "arctic-ice", "short"], ["country-shape", "dark-alert", "short"], ["real-vs-fake-flag", "sticker-pop", "short"],
+    ["math", "quiz-burst", "short"], ["missing-letters", "clean-white", "short"], ["what-is-it", "retro-arcade", "short"], ["landmarks", "mono-bold", "short"],
+    ["flags", "game-show", "long"], ["capitals", "dark-alert", "long"],
+  ];
+  for (const [quiz, theme, profile] of cases) {
+    test(`${quiz} ${theme} ${profile}`, async ({ page }) => {
+      await page.goto(url(`theme=${theme}&seed=demo&quiz=${quiz}`));
+      await waitReady(page);
+      const warnings = await page.evaluate(([t, p]) => (window as any).__debug.thumb(t, "demo", p), [theme, profile]);
+      expect(warnings).toEqual([]);
+      const size = await page.evaluate(() => { const c = document.querySelector("canvas")!; return [c.width, c.height]; });
+      expect(size).toEqual(profile === "long" ? [1280, 720] : [1080, 1920]);
+      await expect(page.locator("canvas")).toHaveScreenshot(`thumb-${quiz}-${theme}-${profile}.png`, { maxDiffPixelRatio: 0.01 });
+    });
+  }
+});
