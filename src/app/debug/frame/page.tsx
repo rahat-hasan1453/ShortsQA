@@ -10,6 +10,8 @@ import { loadAssets, type Assets } from "@/engine/render/assets";
 import { withLook } from "@/engine/theme";
 import type { Look } from "@/engine/look";
 import { drawFrame, layoutReveal, renderStats } from "@/engine/render";
+import { drawThumbnail, THUMB_FONT, thumbSize } from "@/engine/render/thumbnail";
+import { ensureFont } from "@/engine/render/assets";
 import { exportVideo } from "@/engine/export/encoder";
 import { AssetError, ExportBusyError } from "@/engine/errors";
 import { DurationError } from "@/engine/timeline";
@@ -102,6 +104,24 @@ export default function DebugFrame() {
         return layoutReveal(ctx, theme, name);
       },
       dataUrl: () => ref.current!.toDataURL(),
+      /** Draws the upload thumbnail on the page canvas (resized to 1080x1920 or 1280x720). */
+      thumb: async (themeId: string, seed: string, profile: "short" | "long" = "short") => {
+        let p: Prepared;
+        if (profile === "long") {
+          manifestP ??= fetch("/audio/af_heart/manifest.json").then((r) => r.json());
+          const clips = makeClipIndex(await manifestP, "af_heart");
+          const voice = voiceFor(quiz), theme = themes.find((t) => t.id === themeId)!;
+          const spec = buildQuiz({ quiz, seed, themeId, profile: "long", countries, themes, voice, words, landmarks, pictures: pictures.filter((x) => clips.has(x.name)), clipMs: (t) => clips.ms(t) });
+          const timeline = buildTimeline(spec, { clipMs: (t) => clips.ms(t), voice });
+          const assets = await loadAssets(theme, spec.questions.flatMap((q) => (q.iso2 && !q.image ? [q.iso2] : [])), spec.questions.flatMap((q) => (q.iso2 && q.fakeHue ? [{ iso2: q.iso2, hue: q.fakeHue }] : [])), spec.questions.flatMap((q) => (q.image ? [q.image] : [])), spec.questions.flatMap((q) => (q.shape && q.iso2 ? [q.iso2] : [])));
+          p = { timeline, assets, theme };
+        } else p = await prepare(themeId, seed, "open");
+        await ensureFont(THUMB_FONT);
+        const c = ref.current!, { w, h } = thumbSize(p.timeline.spec);
+        c.width = w; c.height = h; c.style.width = `${Math.round(w / 3)}px`; c.style.height = `${Math.round(h / 3)}px`;
+        drawThumbnail(c.getContext("2d")!, p);
+        return p.assets.warnings;
+      },
       exportConcurrent: async (themeId: string, seed: string) => {
         const o = await exportOpts(themeId, seed);
         const first = exportVideo(o);

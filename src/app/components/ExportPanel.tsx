@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { exportVideo } from "@/engine/export/encoder";
-import { drawFrame } from "@/engine/render";
-import { frameSize } from "@/engine/render/layout";
+import { renderThumbnail } from "@/engine/render/thumbnail";
 import { fileBase, metadataText, mixFor, prepare, renderId, type Prepared } from "../prepare";
 import { randomSeed, type Settings } from "./Controls";
 import { canPickFolder, commitDownloadSerial, nextDownloadSerial, nextSerial, pad, pickFolder, rememberedFolder, writeFile } from "../exportFolder";
@@ -19,8 +18,8 @@ const post = async (url: string, body?: BodyInit, size?: number) => {
   if (!r.ok) throw new Error(`saving the video failed (${r.status})`);
 };
 
-/** Long videos: the MP4 streams to output/<id>.mp4 on this machine (too big to hold in memory), with a 1280x720 thumbnail beside it. */
-async function exportLong(p: Prepared, audio: AudioBuffer, signal: AbortSignal, onProgress: (x: number) => void): Promise<string> {
+/** Long videos: the MP4 streams to output/<id>.mp4 on this machine (too big to hold in memory), with the 1280x720 thumbnail beside it. */
+async function exportLong(p: Prepared, audio: AudioBuffer, thumb: Blob, signal: AbortSignal, onProgress: (x: number) => void): Promise<string> {
   const id = renderId(p), base = `/api/render/${id}`;
   let started: Promise<void> = Promise.resolve();
   await exportVideo({
@@ -31,10 +30,7 @@ async function exportLong(p: Prepared, audio: AudioBuffer, signal: AbortSignal, 
       return started.then(() => post(`${base}?pos=${pos}`, data as BodyInit, data.length));
     },
   });
-  const { w, h } = frameSize("long"), big = new OffscreenCanvas(w, h), thumb = new OffscreenCanvas(1280, 720);
-  drawFrame(big.getContext("2d")!, p, Math.min(1.2, p.timeline.duration / 2));
-  thumb.getContext("2d")!.drawImage(big, 0, 0, 1280, 720);
-  await post(`${base}?thumb=1`, await thumb.convertToBlob({ type: "image/jpeg", quality: 0.9 }));
+  await post(`${base}?thumb=1`, thumb);
   await post(`${base}?done=1`);
   return base;
 }
@@ -68,24 +64,26 @@ export default function ExportPanel({ prepared, settings, supported, busy, setBu
     try { const h = await pickFolder(); setFolder(h); setNextNo(await nextSerial(h)); } catch { /* cancelled */ }
   };
 
-  /** One video: <folder>/<serial>/video.mp4 + details.txt, or two plain downloads named by serial when no folder is available. */
+  /** One video: <folder>/<serial>/video.mp4 + thumbnail.jpg + details.txt, or three plain downloads named by serial when no folder is available. */
   async function exportOne(p: Prepared, signal: AbortSignal, dir: FileSystemDirectoryHandle | null, serial: number, label: string) {
     const audio = await mixFor(p);
     const no = pad(serial), txt = new Blob([metadataText(p.metadata, p.spec)], { type: "text/plain" });
-    const long = p.spec.profile === "long";
+    const long = p.spec.profile === "long", thumb = await renderThumbnail(p);
     let longUrl = "";
     let blob: Blob | null = null;
-    if (long) longUrl = await exportLong(p, audio, signal, (x) => setProgress(x));
+    if (long) longUrl = await exportLong(p, audio, thumb, signal, (x) => setProgress(x));
     else blob = await exportVideo({ timeline: p.timeline, theme: p.theme, assets: p.assets, audio, signal, onProgress: (x) => setProgress(x) });
     if (dir) {
       const sub = await dir.getDirectoryHandle(no, { create: true });
       if (long) { const r = await fetch(longUrl); if (!r.ok || !r.body) throw new Error("could not read the finished video"); await writeFile(sub, "video.mp4", r.body); }
       else await writeFile(sub, "video.mp4", blob!);
+      await writeFile(sub, "thumbnail.jpg", thumb);
       await writeFile(sub, "details.txt", txt);
       setMessage(`${label} saved to ${dir.name}/${no}`);
     } else {
       if (long) { const a = document.createElement("a"); a.href = longUrl; a.download = `${no}.mp4`; document.body.appendChild(a); a.click(); a.remove(); }
       else download(`${no}.mp4`, blob!);
+      download(`${no}.jpg`, thumb);
       download(`${no}.txt`, txt);
       commitDownloadSerial(serial);
       setMessage(`${label} downloaded as ${no}`);
@@ -130,10 +128,10 @@ export default function ExportPanel({ prepared, settings, supported, busy, setBu
           <div className="studio-modal" role="dialog" aria-modal="true" aria-label="Export video">
             <h2>Export video</h2>
             <p className="studio-muted">{count === 1 ? "Your video is saved in its own numbered folder:" : `${count} videos are saved, each in its own numbered folder:`}</p>
-            <pre className="studio-tree">{`${folderMode ? (folder?.name ?? "your folder") + "/" : ""}${count === 1 ? first : `${first} … ${last}`}${folderMode ? "/" : ""}\n  video.mp4\n  details.txt  (title, description, hashtags)`}</pre>
+            <pre className="studio-tree">{`${folderMode ? (folder?.name ?? "your folder") + "/" : ""}${count === 1 ? first : `${first} … ${last}`}${folderMode ? "/" : ""}\n  video.mp4\n  thumbnail.jpg\n  details.txt  (title, description, hashtags)`}</pre>
             {folderMode
               ? <p className="studio-muted">{folder ? <>Saving into <strong>{folder.name}</strong>. <button type="button" className="studio-link" onClick={changeFolder}>Change folder</button></> : "You will be asked to choose a folder once; it is remembered."}</p>
-              : <p className="studio-muted">This browser cannot save into a folder, so the two files are downloaded as {first}.mp4 and {first}.txt.</p>}
+              : <p className="studio-muted">This browser cannot save into a folder, so the three files are downloaded as {first}.mp4, {first}.jpg and {first}.txt.</p>}
             <label className="studio-howmany">How many videos <input type="number" min={1} max={20} value={count} onChange={(e) => setCount(Math.min(20, Math.max(1, Number(e.target.value) || 1)))} /></label>
             {count > 1 && <p className="studio-muted">Each video gets a new seed, template and part number.</p>}
             <div className="studio-modalbtns">

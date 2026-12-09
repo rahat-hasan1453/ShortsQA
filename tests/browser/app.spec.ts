@@ -9,7 +9,7 @@ test("page loads with a visible canvas and the first flag shows", async ({ page 
   await expect(page.getByTestId("first-country")).not.toBeEmpty({ timeout: 60000 });
 });
 
-test("export asks first, then downloads 001.mp4 (> 500 KB) and 001.txt with #shorts", async ({ page }) => {
+test("export asks first, then downloads 001.mp4 (> 500 KB), a 1080x1920 001.jpg thumbnail and 001.txt with #shorts", async ({ page }) => {
   await page.addInitScript(() => { delete (window as any).showDirectoryPicker; }); // no folder access: plain downloads named by serial
   await page.goto("/?seed=demo&theme=retro-arcade");
   await expect(page.getByRole("button", { name: "Export MP4" })).toBeEnabled({ timeout: 60000 });
@@ -17,12 +17,17 @@ test("export asks first, then downloads 001.mp4 (> 500 KB) and 001.txt with #sho
   page.on("download", (d) => downloads.push(d));
   await page.getByRole("button", { name: "Export MP4" }).click();
   await page.getByRole("dialog", { name: "Export video" }).getByRole("button", { name: "Export", exact: true }).click();
-  await expect.poll(() => downloads.length, { timeout: 240000 }).toBe(2);
+  await expect.poll(() => downloads.length, { timeout: 240000 }).toBe(3);
   const byName = Object.fromEntries(downloads.map((d) => [d.suggestedFilename(), d]));
-  expect(Object.keys(byName).sort()).toEqual(["001.mp4", "001.txt"]);
+  expect(Object.keys(byName).sort()).toEqual(["001.jpg", "001.mp4", "001.txt"]);
   const mp4 = await byName["001.mp4"].path();
   expect(fs.statSync(mp4).size).toBeGreaterThan(500_000);
   expect(fs.readFileSync(await byName["001.txt"].path(), "utf8")).toContain("#shorts");
+  const jpg = fs.readFileSync(await byName["001.jpg"].path());
+  expect(jpg.subarray(0, 2).toString("hex")).toBe("ffd8"); // JPEG
+  expect(jpg.length).toBeLessThan(2 * 1024 * 1024); // YouTube's thumbnail limit
+  const sof = jpg.indexOf(Buffer.from([0xff, 0xc0]));
+  expect([jpg.readUInt16BE(sof + 7), jpg.readUInt16BE(sof + 5)]).toEqual([1080, 1920]);
 });
 
 test("Cancel during export leaves Export clickable again", async ({ page }) => {
