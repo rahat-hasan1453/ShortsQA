@@ -7,7 +7,7 @@
    "These flags look easy, until they're not. Ready?",
    "Think you know your flags? Prove it. Let's go.",
    "Only the sharpest eyes get all {total} flags right.",
-   "Flag quiz time. How many can you name?",
+   "How many flags can you name? Comment your score!",
    "Some of these flags look alike. Don't get tricked!",
    "Name every flag and you're a geography genius.",
    "Flags from {region}! How many can you name?",
@@ -34,13 +34,13 @@
   "revealCorrect": [
    "{answer}.",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Got it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Did you get it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Nice if you got it!",
    "{answer}!",
-   "{answer}.",
+   "{answer}! How fast were you?",
    "{answer}!"
   ],
   "transition": [
@@ -69,7 +69,7 @@
    "That's a wrap! Follow so you don't miss part {part}.",
    "Challenge a friend to beat your score of {score}!",
    "Hit follow for more flag quizzes.",
-   "Drop your score in the comments, and I'll cheer you on!",
+   "How many did you get? Comment, then watch it again!",
    "Want more? Part {part} is waiting. Follow so you never miss it!"
   ],
   "likeCta": [
@@ -132,13 +132,13 @@
   "revealCorrect": [
    "{answer}.",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Got it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Did you get it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Nice if you got it!",
    "{answer}!",
-   "{answer}.",
+   "{answer}! How fast were you?",
    "{answer}!"
   ],
   "transition": [

@@ -58,18 +58,38 @@ export function chapters(tl: Timeline): string {
   return `Chapters:\n${kept.map(([t, l]) => `${stamp(t)} ${l}`).join("\n")}`;
 }
 
+/** Broad quiz hashtags added after a bank's own set: big quiz channels use about ten, against a bank set's four. */
+const GENERAL_TAGS = ["#quiz", "#trivia", "#quiztime", "#brainchallenge", "#funquiz", "#generalknowledge", "#youtubeshorts"];
+const MAX_TAGS = 10;
+const SCORE_CTA = "Tell me your score in the comments 👇";
+const FOLLOW_CTA = "Subscribe for a new quiz every day 🧠";
+
+/** A question with a number ("Can You Name All 10 Flags?") is the title shape the biggest quiz Shorts use. Prefer those
+ *  when a bank has enough of them, so the pick still varies; otherwise any title. */
+const preferQuestions = (titles: string[]) => {
+  const q = titles.filter((t) => t.includes("?") && /\d/.test(t));
+  return q.length >= 3 ? q : titles;
+};
+
 /** `timeline` adds chapters to long-video descriptions. */
 export function buildMetadata(spec: QuizSpec, bank: TitleBank, timeline?: Timeline): Metadata {
   const rng = createRng(`${spec.seed}|meta`);
-  const fits = spec.profile === "long" ? (t: string) => usable(t) && !SHORT_ONLY.test(t) : usable;
+  const long = spec.profile === "long";
+  const fits = long ? (t: string) => usable(t) && !SHORT_ONLY.test(t) : usable;
   const pool = spec.part > 1 && !spec.noPart ? bank.titlesSeries : bank.titles;
   const hasPart = (t: string) => !spec.noPart || !/\{part\}|\bpart\b/i.test(t);
   const titles = pool.filter(fits).filter(hasPart).map((t) => fillTemplate(t, spec)).filter((t) => len(t) <= 70);
-  const title = rng.pick(titles);
-  const description = fillTemplate(rng.pick(bank.descriptions.filter(fits).filter(hasPart)), spec);
+  const title = rng.pick(preferQuestions(titles));
+  const body = fillTemplate(rng.pick(bank.descriptions.filter(fits).filter(hasPart)), spec);
+  // Every description ends with the same two calls to action: comments ("your score") and a reason to subscribe.
+  const description = [body, ...(/score/i.test(body) ? [] : [SCORE_CTA]), FOLLOW_CTA].join("\n\n");
   const pinnedComment = fillTemplate(rng.pick(bank.pinnedComments.filter(fits).filter(hasPart).filter((p) => len(fillTemplate(p, spec)) <= 120)), spec);
-  if (spec.profile !== "long") return { title, description, hashtags: [...rng.pick(bank.hashtagSets)], pinnedComment };
-  // Long videos: not a Short, so no #shorts; chapters let viewers jump to a level.
-  const hashtags = rng.pick(bank.hashtagSets).filter((h) => h.toLowerCase() !== "#shorts");
+  const seen = new Set<string>();
+  const hashtags = [...rng.pick(bank.hashtagSets), ...GENERAL_TAGS]
+    .filter((h) => !(long && /^#(youtube)?shorts$/i.test(h))) // long videos are not Shorts
+    .filter((h) => !seen.has(h.toLowerCase()) && !!seen.add(h.toLowerCase()))
+    .slice(0, MAX_TAGS);
+  if (!long) return { title, description, hashtags, pinnedComment };
+  // Long videos: chapters let viewers jump to a level.
   return { title, description: timeline ? `${description}\n\n${chapters(timeline)}\n` : description, hashtags, pinnedComment };
 }

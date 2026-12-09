@@ -30,6 +30,19 @@ describe("buildMetadata", () => {
   test("titles never promise 5 seconds per flag (the timer is 3 s)", () => {
     for (let i = 0; i < 300; i++) expect(buildMetadata(spec("sec" + i, 1 + (i % 3)), titles).title).not.toMatch(/5 seconds/i);
   });
+  test("200 seeds: question titles with a number, score and subscribe calls to action, 8-10 unique hashtags", () => {
+    for (let i = 0; i < 200; i++) {
+      const m = buildMetadata(spec("cta" + i, 1), titles);
+      expect(m.title).toMatch(/\?/);
+      expect(m.title).toMatch(/\d/);
+      expect(m.description).toMatch(/score/i);
+      expect(m.description).toMatch(/Subscribe for a new quiz every day/);
+      expect(m.description.match(/score/gi)!.length).toBe(1); // a body that already asks for the score gets no second ask
+      expect(m.hashtags.length).toBeGreaterThanOrEqual(8);
+      expect(m.hashtags.length).toBeLessThanOrEqual(10);
+      expect(new Set(m.hashtags.map((h) => h.toLowerCase())).size).toBe(m.hashtags.length);
+    }
+  });
   test("same spec gives identical output", () => {
     expect(buildMetadata(spec("same"), titles)).toEqual(buildMetadata(spec("same"), titles));
   });
@@ -49,6 +62,7 @@ describe("long-video metadata", () => {
   const m = buildMetadata(long, titles, tl);
   test("no #shorts, the question count in the title, and chapters that start at 0:00", () => {
     expect(m.hashtags).not.toContain("#shorts");
+    expect(m.hashtags).not.toContain("#youtubeshorts");
     expect(m.hashtags.length).toBeGreaterThan(0);
     expect(m.title).not.toMatch(/\b10\b/);
     expect(m.description).toMatch(/\nChapters:\n0:00 Easy\n/);

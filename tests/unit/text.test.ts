@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { fitText, layoutText } from "../../src/engine/render/text";
+import { fitText, layoutBlock, layoutText } from "../../src/engine/render/text";
 
 const measure = (text: string, px: number) => text.length * px * 0.5;
 
@@ -39,5 +39,22 @@ describe("layoutText", () => {
     expect(l.lines.length).toBe(2);
     expect(l.width).toBeLessThanOrEqual(840);
     expect(l.px).toBeGreaterThanOrEqual(80);
+  });
+});
+
+describe("layoutBlock", () => {
+  const hook = "NAME 10 FLAGS. CAN YOU GET 10/10?";
+  test("fills a tall box with more, bigger lines than the two-line layout", () => {
+    const block = layoutBlock(measure, hook, 700, 480, 170, 56);
+    const two = layoutText(measure, hook, 700, 170, 56, true);
+    expect(block.px).toBeGreaterThan(two.px);
+    expect(block.lines.length).toBeGreaterThan(2);
+    expect(block.lines.join(" ")).toBe(hook);
+    for (const l of block.lines) expect(measure(l, block.px)).toBeLessThanOrEqual(700);
+    expect(block.lines.length * block.px * 1.15).toBeLessThanOrEqual(480);
+  });
+  test("never uses more than maxLines and keeps short text on one line", () => {
+    expect(layoutBlock(measure, hook, 700, 2000, 400, 20, 3).lines.length).toBeLessThanOrEqual(3);
+    expect(layoutBlock(measure, "GO!", 700, 480, 170, 56).lines).toEqual(["GO!"]);
   });
 });

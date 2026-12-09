@@ -179,11 +179,6 @@
   "durationMs": 1838,
   "text": "Hit follow for more flag quizzes."
  },
- "350b429698a11067": {
-  "file": "350b429698a11067.mp3",
-  "durationMs": 2313,
-  "text": "Drop your score in the comments, and I'll cheer you on!"
- },
  "0846e5fcf923f381": {
   "file": "0846e5fcf923f381.mp3",
   "durationMs": 1050,
@@ -273,11 +268,6 @@
   "file": "ccfae397f9b5ac39.mp3",
   "durationMs": 1567,
   "text": "Things are about to get tricky!"
- },
- "fb817546e3163404": {
-  "file": "fb817546e3163404.mp3",
-  "durationMs": 2114,
-  "text": "Comment your score below, I'm curious!"
  },
  "e2d7e3b450039585": {
   "file": "e2d7e3b450039585.mp3",
@@ -6279,11 +6269,6 @@
   "durationMs": 922,
   "text": "flags right."
  },
- "5870901e906d45e5": {
-  "file": "5870901e906d45e5.mp3",
-  "durationMs": 2119,
-  "text": "Flag quiz time. How many can you name?"
- },
  "ea396f766b549223": {
   "file": "ea396f766b549223.mp3",
   "durationMs": 2625,
@@ -6379,16 +6364,6 @@
   "durationMs": 2376,
   "text": "Let's see how fast your brain can calculate."
  },
- "e6a5b3075f59e38f": {
-  "file": "e6a5b3075f59e38f.mp3",
-  "durationMs": 2140,
-  "text": "Math time! Wake up those brain cells."
- },
- "5d122f84ac694071": {
-  "file": "5d122f84ac694071.mp3",
-  "durationMs": 1809,
-  "text": "Numbers lovers, this one is for you!"
- },
  "fe13c220b78135c6": {
   "file": "fe13c220b78135c6.mp3",
   "durationMs": 1918,
@@ -6443,11 +6418,6 @@
   "file": "3e1380df96838586.mp3",
   "durationMs": 2289,
   "text": "Fill in every blank and you're a spelling champ."
- },
- "4d4c7ba4031eeeac": {
-  "file": "4d4c7ba4031eeeac.mp3",
-  "durationMs": 2511,
-  "text": "Word wizards, this quiz is for you. Let's go."
  },
  "76ce123e138da187": {
   "file": "76ce123e138da187.mp3",
@@ -6648,11 +6618,6 @@
   "file": "339814bd260d3edd.mp3",
   "durationMs": 2250,
   "text": "Can you spot a country by its shape alone?"
- },
- "f290d6c6511b2c8b": {
-  "file": "f290d6c6511b2c8b.mp3",
-  "durationMs": 2627,
-  "text": "Geography fans, this quiz is for you. Ready?"
  },
  "caee091fe3469c4c": {
   "file": "caee091fe3469c4c.mp3",
@@ -6978,5 +6943,60 @@
   "file": "63e37f8456222367.mp3",
   "durationMs": 1294,
   "text": "On to the next outline!"
+ },
+ "f44873666a51ab27": {
+  "file": "f44873666a51ab27.mp3",
+  "durationMs": 2526,
+  "text": "How many flags can you name? Comment your score!"
+ },
+ "f6074cafa6e68de3": {
+  "file": "f6074cafa6e68de3.mp3",
+  "durationMs": 688,
+  "text": "Got it?"
+ },
+ "2b2efbf12c5c3fe8": {
+  "file": "2b2efbf12c5c3fe8.mp3",
+  "durationMs": 977,
+  "text": "Did you get it?"
+ },
+ "d671c6d47a7b5e18": {
+  "file": "d671c6d47a7b5e18.mp3",
+  "durationMs": 1279,
+  "text": "Nice if you got it!"
+ },
+ "9491a768d21ade2c": {
+  "file": "9491a768d21ade2c.mp3",
+  "durationMs": 1212,
+  "text": "How fast were you?"
+ },
+ "caeb0974983c13ac": {
+  "file": "caeb0974983c13ac.mp3",
+  "durationMs": 2639,
+  "text": "How many did you get? Comment, then watch it again!"
+ },
+ "9cb64ee058606729": {
+  "file": "9cb64ee058606729.mp3",
+  "durationMs": 2181,
+  "text": "Comment your score, then try to beat it!"
+ },
+ "6860b93374983a06": {
+  "file": "6860b93374983a06.mp3",
+  "durationMs": 2519,
+  "text": "Can you do this in your head? No calculator!"
+ },
+ "774be31469e283d4": {
+  "file": "774be31469e283d4.mp3",
+  "durationMs": 2110,
+  "text": "Quick math challenge. Can you beat the clock?"
+ },
+ "1bd27fe046963f5a": {
+  "file": "1bd27fe046963f5a.mp3",
+  "durationMs": 2231,
+  "text": "Can you spot the missing letters? Let's see."
+ },
+ "eea9f13e9b64c062": {
+  "file": "eea9f13e9b64c062.mp3",
+  "durationMs": 2467,
+  "text": "No names, no borders. Can you still name them?"
  }
 }

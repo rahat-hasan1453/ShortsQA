@@ -103,3 +103,23 @@ describe("answer styles", () => {
     expect(list.questions.map((q) => q.iso2)).toEqual(open.questions.map((q) => q.iso2));
   });
 });
+
+import { hookScreenText } from "../../src/engine/quizBuilder";
+import { lineById } from "../../src/engine/lines";
+
+describe("on-screen hook", () => {
+  test("is the spoken intro (or its first sentence), with digits for counts", () => {
+    expect(hookScreenText("Can you name all {total} flags? Only true geography fans get every one.", { total: "10" })).toBe("Can you name all 10 flags?");
+    expect(hookScreenText("Think you know your flags? Prove it. Let's go.", {})).toBe("Think you know your flags?");
+    expect(hookScreenText("Quick! Name the capital before time runs out.", {})).toBe("Quick! Name the capital before time runs out.");
+    expect(hookScreenText("Only one in a hundred gets every flag right. Are you that one?", {})).toBe("Only one in a hundred gets every flag right.");
+  });
+  test("200 seeds: the screen hook is part of what the voice says, first sentence of the voice line", () => {
+    for (let i = 0; i < 200; i++) {
+      const s = buildQuiz({ ...base, seed: "hk" + i });
+      const spoken = lineById(voice, s.hookLineId);
+      expect(s.hookScreen).toBeTruthy();
+      expect(spoken.replace(/\{total\}/g, String(s.questions.length)).startsWith(s.hookScreen!)).toBe(true);
+    }
+  });
+});

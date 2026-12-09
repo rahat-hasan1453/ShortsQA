@@ -116,6 +116,8 @@ export interface QuizSpec {
   /** Set when the video is too long otherwise: the like banner is silent and the normal level-up line is spoken. */
   noLikeVoice?: boolean;
   hookLineId: string;
+  /** On-screen hook: the spoken intro line (or its first sentence when long), numbers as digits. Absent in specs made before it. */
+  hookScreen?: string;
   difficultyUpLineIds: Record<number, string>;
   /** Voice lines for the like / subscribe / last-question banners (Shorts only; absent = the classic level-up lines). */
   ctaLineIds?: { like?: string; subscribe?: string; last?: string };

@@ -9,8 +9,8 @@
    "Think you're quick with numbers? Prove it.",
    "Solve every problem and you're a math genius.",
    "Let's see how fast your brain can calculate.",
-   "Math time! Wake up those brain cells.",
-   "Numbers lovers, this one is for you!",
+   "Can you do this in your head? No calculator!",
+   "Quick math challenge. Can you beat the clock?",
    "Only one in a hundred solves all {total}. Are you that one?"
   ],
   "ask": [
@@ -34,13 +34,13 @@
   "revealCorrect": [
    "{answer}.",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Got it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Did you get it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Nice if you got it!",
    "{answer}!",
-   "{answer}.",
+   "{answer}! How fast were you?",
    "{answer}!"
   ],
   "transition": [
@@ -61,7 +61,7 @@
    "Things are about to get tricky!"
   ],
   "outro": [
-   "Comment your score below, I'm curious!",
+   "Comment your score, then try to beat it!",
    "How many did you solve? Tell me in the comments!",
    "Follow for part {part} of the math challenge!",
    "Share this with a friend and see who's faster!",
@@ -106,7 +106,7 @@
    "Think you can spell? Prove it with {total} puzzles.",
    "Some letters went missing. Can you find the words?",
    "Fill in every blank and you're a spelling champ.",
-   "Word wizards, this quiz is for you. Let's go.",
+   "Can you spot the missing letters? Let's see.",
    "Quick word puzzles. Don't blink!",
    "Only the sharpest eyes spot every word here.",
    "Only one in a hundred gets all {total}. Are you that one?"
@@ -132,13 +132,13 @@
   "revealCorrect": [
    "{answer}.",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Got it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Did you get it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Nice if you got it!",
    "{answer}!",
-   "{answer}.",
+   "{answer}! How fast were you?",
    "{answer}!"
   ],
   "transition": [
@@ -159,7 +159,7 @@
    "Things are about to get tricky!"
   ],
   "outro": [
-   "Comment your score below, I'm curious!",
+   "Comment your score, then try to beat it!",
    "How many words did you crack? Tell me in the comments!",
    "Follow for part {part} of the word challenge!",
    "Share this with a friend and see who spells better!",

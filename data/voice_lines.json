@@ -7,7 +7,7 @@
    "These flags look easy, until they're not. Ready?",
    "Think you know your flags? Prove it. Let's go.",
    "Only the sharpest eyes get all {total} flags right.",
-   "Flag quiz time. How many can you name?",
+   "How many flags can you name? Comment your score!",
    "Some of these flags look alike. Don't get tricked!",
    "Name every flag and you're a geography genius.",
    "Flags from {region}! How many can you name?",
@@ -34,13 +34,13 @@
   "revealCorrect": [
    "{answer}.",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Got it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Did you get it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Nice if you got it!",
    "{answer}!",
-   "{answer}.",
+   "{answer}! How fast were you?",
    "{answer}!"
   ],
   "transition": [
@@ -69,7 +69,7 @@
    "That's a wrap! Follow so you don't miss part {part}.",
    "Challenge a friend to beat your score of {score}!",
    "Hit follow for more flag quizzes.",
-   "Drop your score in the comments, and I'll cheer you on!",
+   "How many did you get? Comment, then watch it again!",
    "Want more? Part {part} is waiting. Follow so you never miss it!"
   ],
   "likeCta": [
@@ -132,13 +132,13 @@
   "revealCorrect": [
    "{answer}.",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Got it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Did you get it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Nice if you got it!",
    "{answer}!",
-   "{answer}.",
+   "{answer}! How fast were you?",
    "{answer}!"
   ],
   "transition": [
@@ -205,8 +205,8 @@
    "Think you're quick with numbers? Prove it.",
    "Solve every problem and you're a math genius.",
    "Let's see how fast your brain can calculate.",
-   "Math time! Wake up those brain cells.",
-   "Numbers lovers, this one is for you!",
+   "Can you do this in your head? No calculator!",
+   "Quick math challenge. Can you beat the clock?",
    "Only one in a hundred solves all {total}. Are you that one?"
   ],
   "ask": [
@@ -230,13 +230,13 @@
   "revealCorrect": [
    "{answer}.",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Got it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Did you get it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Nice if you got it!",
    "{answer}!",
-   "{answer}.",
+   "{answer}! How fast were you?",
    "{answer}!"
   ],
   "transition": [
@@ -257,7 +257,7 @@
    "Things are about to get tricky!"
   ],
   "outro": [
-   "Comment your score below, I'm curious!",
+   "Comment your score, then try to beat it!",
    "How many did you solve? Tell me in the comments!",
    "Follow for part {part} of the math challenge!",
    "Share this with a friend and see who's faster!",
@@ -302,7 +302,7 @@
    "Think you can spell? Prove it with {total} puzzles.",
    "Some letters went missing. Can you find the words?",
    "Fill in every blank and you're a spelling champ.",
-   "Word wizards, this quiz is for you. Let's go.",
+   "Can you spot the missing letters? Let's see.",
    "Quick word puzzles. Don't blink!",
    "Only the sharpest eyes spot every word here.",
    "Only one in a hundred gets all {total}. Are you that one?"
@@ -328,13 +328,13 @@
   "revealCorrect": [
    "{answer}.",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Got it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Did you get it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Nice if you got it!",
    "{answer}!",
-   "{answer}.",
+   "{answer}! How fast were you?",
    "{answer}!"
   ],
   "transition": [
@@ -355,7 +355,7 @@
    "Things are about to get tricky!"
   ],
   "outro": [
-   "Comment your score below, I'm curious!",
+   "Comment your score, then try to beat it!",
    "How many words did you crack? Tell me in the comments!",
    "Follow for part {part} of the word challenge!",
    "Share this with a friend and see who spells better!",
@@ -426,13 +426,13 @@
   "revealCorrect": [
    "{answer}.",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Got it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Did you get it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Nice if you got it!",
    "{answer}!",
-   "{answer}.",
+   "{answer}! How fast were you?",
    "{answer}!"
   ],
   "transition": [
@@ -453,7 +453,7 @@
    "Things are about to get tricky!"
   ],
   "outro": [
-   "Comment your score below, I'm curious!",
+   "Comment your score, then try to beat it!",
    "How many did you get? Tell me in the comments!",
    "Follow for part {part} of the mystery challenge!",
    "Share this with a friend and see who scores higher!",
@@ -497,7 +497,7 @@
    "Only a true map lover gets every shape right.",
    "Think you know the map? Let's find out.",
    "Can you spot a country by its shape alone?",
-   "Geography fans, this quiz is for you. Ready?",
+   "No names, no borders. Can you still name them?",
    "Name every outline and you're a map master.",
    "Quick geography challenge. Don't blink!",
    "Shapes from {region}! How many can you name?",
@@ -524,13 +524,13 @@
   "revealCorrect": [
    "{answer}.",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Got it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Did you get it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Nice if you got it!",
    "{answer}!",
-   "{answer}.",
+   "{answer}! How fast were you?",
    "{answer}!"
   ],
   "transition": [
@@ -551,7 +551,7 @@
    "Things are about to get tricky!"
   ],
   "outro": [
-   "Comment your score below, I'm curious!",
+   "Comment your score, then try to beat it!",
    "How many did you get? Tell me in the comments!",
    "Follow for part {part} of the map challenge!",
    "Share this with a friend and see who knows the map better!",
@@ -622,13 +622,13 @@
   "revealCorrect": [
    "{answer}.",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Got it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Did you get it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Nice if you got it!",
    "{answer}!",
-   "{answer}.",
+   "{answer}! How fast were you?",
    "{answer}!"
   ],
   "transition": [
@@ -649,7 +649,7 @@
    "Things are about to get tricky!"
   ],
   "outro": [
-   "Comment your score below, I'm curious!",
+   "Comment your score, then try to beat it!",
    "How many did you get? Tell me in the comments!",
    "Follow for part {part} of the capitals challenge!",
    "Share this with a friend and see who scores higher!",
@@ -720,13 +720,13 @@
   "revealCorrect": [
    "{answer}.",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Got it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Did you get it?",
    "{answer}!",
-   "{answer}.",
+   "{answer}! Nice if you got it!",
    "{answer}!",
-   "{answer}.",
+   "{answer}! How fast were you?",
    "{answer}!"
   ],
   "transition": [
@@ -747,7 +747,7 @@
    "Things are about to get tricky!"
   ],
   "outro": [
-   "Comment your score below, I'm curious!",
+   "Comment your score, then try to beat it!",
    "How many fakes did you catch? Tell me in the comments!",
    "Follow for part {part} of the real or fake challenge!",
    "Share this with a friend and see who spots more fakes!",
