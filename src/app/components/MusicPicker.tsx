@@ -8,7 +8,11 @@ const row = (selected: boolean): React.CSSProperties => ({
   border: selected ? "2px solid #2563eb" : "1px solid #8884", background: selected ? "#2563eb14" : "transparent",
 });
 
-export default function MusicPicker({ value, onChange, disabled }: { value: string; onChange: (id: string) => void; disabled: boolean }) {
+export default function MusicPicker({ value, onChange, volume, onVolume, disabled }: { value: string; onChange: (id: string) => void; volume: number; onVolume: (v: number) => void; disabled: boolean }) {
+  // The quiz is re-prepared on every settings change, so the value is committed when the slider is released, not while dragging.
+  const [draft, setDraft] = useState<number | null>(null);
+  const level = draft ?? volume;
+  const commit = () => { if (draft !== null && draft !== volume) onVolume(draft); setDraft(null); };
   const [playing, setPlaying] = useState<string | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
   useEffect(() => () => audio.current?.pause(), []);
@@ -17,7 +21,7 @@ export default function MusicPicker({ value, onChange, disabled }: { value: stri
     audio.current?.pause();
     if (playing === id) { setPlaying(null); return; }
     const a = new Audio(url);
-    a.volume = 0.6;
+    a.volume = level / 100;
     a.onended = () => setPlaying(null);
     audio.current = a; setPlaying(id);
     a.play().catch(() => setPlaying(null));
@@ -35,6 +39,12 @@ export default function MusicPicker({ value, onChange, disabled }: { value: stri
 
   return (
     <Collapsible card title="Music" hint="background track under the voice">
+      <label style={{ display: "grid", gap: 4, marginBottom: 10 }}>
+        <span style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}><strong>Music volume</strong><span>{level}%</span></span>
+        <input type="range" min={0} max={100} step={1} value={level} disabled={disabled} aria-label="Music volume"
+          onChange={(e) => { const v = Number(e.target.value); setDraft(v); if (audio.current) audio.current.volume = v / 100; }}
+          onPointerUp={commit} onKeyUp={commit} onBlur={commit} />
+      </label>
       <div role="group" aria-label="Music" style={{ display: "grid", gridTemplateColumns: "1fr", gap: 8 }}>
         {plain(MUSIC_AUTO, "Auto", "a different track for each video (same seed = same track)")}
         {plain(MUSIC_NONE, "No music", "voice and sound effects only")}
