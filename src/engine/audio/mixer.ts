@@ -6,7 +6,7 @@ import { chime, heartbeat, musicBed, tick, whoosh } from "./synth";
 
 export const SAMPLE_RATE = 48000;
 const DUCK_DB = -8;
-const MUSIC_GAIN = 0.55;
+const MUSIC_GAIN = 0.2;
 
 export async function loadClips(texts: string[], index: ClipIndex, ctx: BaseAudioContext): Promise<Map<string, AudioBuffer>> {
   const out = new Map<string, AudioBuffer>();
