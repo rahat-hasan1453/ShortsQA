@@ -24,6 +24,14 @@ export const LIBRARY: MusicTrack[] = library;
 export const trackUrl = (t: MusicTrack) => `/music/${t.file}`;
 export const TRACKS = LIBRARY.map(trackUrl);
 
+/** Background music level chosen by the user, in percent of the loudest mix level. */
+export const DEFAULT_MUSIC_VOLUME = 20;
+/** Anything that is not a number between 0 and 100 (a bad address or saved value) becomes the default. */
+export const cleanMusicVolume = (v: unknown): number => {
+  const n = typeof v === "string" && v.trim() === "" ? NaN : Number(v ?? NaN);
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? Math.round(n) : DEFAULT_MUSIC_VOLUME;
+};
+
 /** What the user can choose: "auto" (a different track per video), "none", or a track id. */
 export type MusicChoice = string;
 export const MUSIC_AUTO = "auto", MUSIC_NONE = "none";

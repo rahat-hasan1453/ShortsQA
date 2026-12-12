@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { isMusicChoice, LIBRARY, parseMusicMood, pickTrack, resolveMusic, TRACKS } from "../../src/engine/audio/music";
+import { cleanMusicVolume, DEFAULT_MUSIC_VOLUME, isMusicChoice, LIBRARY, parseMusicMood, pickTrack, resolveMusic, TRACKS } from "../../src/engine/audio/music";
 import { themes } from "./helpers";
 
 describe("parseMusicMood", () => {
@@ -53,5 +53,13 @@ describe("music library", () => {
   test("isMusicChoice accepts auto, none and library ids only", () => {
     expect(isMusicChoice("auto") && isMusicChoice("none") && isMusicChoice(LIBRARY[0].id)).toBe(true);
     expect(isMusicChoice("nope") || isMusicChoice(null)).toBe(false);
+  });
+});
+
+describe("cleanMusicVolume", () => {
+  test("keeps 0-100 and falls back to the default for anything else", () => {
+    expect(cleanMusicVolume(0)).toBe(0);
+    expect(cleanMusicVolume("55")).toBe(55);
+    for (const bad of [undefined, null, "", "loud", -1, 101]) expect(cleanMusicVolume(bad)).toBe(DEFAULT_MUSIC_VOLUME);
   });
 });

@@ -1,12 +1,13 @@
 import type { ClipIndex } from "../clipIndex";
 import { CLIP_GAP_MS } from "../lines";
 import type { Theme, Timeline } from "../types";
-import { parseMusicMood, pickTrack } from "./music";
+import { cleanMusicVolume, parseMusicMood, pickTrack } from "./music";
 import { chime, heartbeat, musicBed, tick, whoosh } from "./synth";
 
 export const SAMPLE_RATE = 48000;
 const DUCK_DB = -8;
-const MUSIC_GAIN = 0.2;
+/** Music gain at 100 % volume. */
+const MUSIC_GAIN_MAX = 0.55;
 
 export async function loadClips(texts: string[], index: ClipIndex, ctx: BaseAudioContext): Promise<Map<string, AudioBuffer>> {
   const out = new Map<string, AudioBuffer>();
@@ -31,8 +32,8 @@ export function timelineTexts(tl: Timeline): string[] {
   return tl.cues.flatMap((c) => (c.kind === "voice" ? c.clips : []));
 }
 
-/** `music`: a track URL, null for no music; absent = the theme's default track. */
-export interface MixOptions { muteVoice?: boolean; muteEffects?: boolean; music?: string | null }
+/** `music`: a track URL, null for no music; absent = the theme's default track. `musicVolume`: 0-100, absent = the default. */
+export interface MixOptions { muteVoice?: boolean; muteEffects?: boolean; music?: string | null; musicVolume?: number }
 
 /** Voice windows (seconds) where the music is ducked, derived from the cues and clip lengths. */
 export function voiceWindows(tl: Timeline, clips: Map<string, AudioBuffer>): [number, number][] {
@@ -52,12 +53,13 @@ export async function mixAudio(tl: Timeline, clips: Map<string, AudioBuffer>, th
   const out = ctx.createGain(); out.gain.value = 0.9;
   master.connect(comp).connect(limiter).connect(out).connect(ctx.destination);
 
+  const musicGain = MUSIC_GAIN_MAX * cleanMusicVolume(opts.musicVolume) / 100;
   const musicBus = ctx.createGain();
-  musicBus.gain.setValueAtTime(MUSIC_GAIN, 0);
+  musicBus.gain.setValueAtTime(musicGain, 0);
   const duck = Math.pow(10, DUCK_DB / 20);
   for (const [s, e] of voiceWindows(tl, clips)) {
-    musicBus.gain.setTargetAtTime(MUSIC_GAIN * duck, s, 0.05);
-    musicBus.gain.setTargetAtTime(MUSIC_GAIN, e + 0.1, 0.15);
+    musicBus.gain.setTargetAtTime(musicGain * duck, s, 0.05);
+    musicBus.gain.setTargetAtTime(musicGain, e + 0.1, 0.15);
   }
   musicBus.connect(master);
   const { bpm, family } = parseMusicMood(theme.music.mood);

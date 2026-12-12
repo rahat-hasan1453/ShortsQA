@@ -181,3 +181,15 @@ test("narrow screens stack the preview above the settings without sideways scrol
   expect(canvas.y).toBeLessThan(left.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test("the music volume slider starts at 20%, commits on release and is remembered", async ({ page }) => {
+  await page.goto("/?seed=demo&theme=retro-arcade");
+  const slider = page.getByRole("slider", { name: "Music volume" });
+  await expect(slider).toHaveValue("20");
+  await slider.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(slider).toHaveValue("19");
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("shortsqa:style-prefs") ?? "{}").musicVolume)).toBe(19);
+  await page.reload();
+  await expect(page.getByRole("slider", { name: "Music volume", includeHidden: true })).toHaveValue("19");
+});
