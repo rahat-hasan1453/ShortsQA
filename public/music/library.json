@@ -274,5 +274,17 @@
       "playful"
     ],
     "source": "https://commons.wikimedia.org/wiki/File:Loyalty_Freak_Music_-_04_-_Static_Shoes.ogg"
+  },
+  {
+    "id": "car-chasing-pew-pew",
+    "title": "Car chasing pew pew",
+    "artist": "Komiku",
+    "license": "CC0",
+    "file": "car-chasing-pew-pew.mp3",
+    "mood": [
+      "chiptune",
+      "tension"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Komiku_-_04_-_Car_chasing_pew_pew.ogg"
   }
 ]

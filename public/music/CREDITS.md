@@ -25,6 +25,7 @@
 | grab-a-partner.mp3 | Grab A Partner | Loyalty Freak Music | CC0 | https://commons.wikimedia.org/wiki/File:Loyalty_Freak_Music_-_05_-_Grab_A_Partner.ogg |
 | go-to-the-picnic.mp3 | Go to the Picnic | Loyalty Freak Music | CC0 | https://commons.wikimedia.org/wiki/File:Loyalty_Freak_Music_-_01_-_Go_to_the_Picnic.ogg |
 | static-shoes.mp3 | Static Shoes | Loyalty Freak Music | CC0 | https://commons.wikimedia.org/wiki/File:Loyalty_Freak_Music_-_04_-_Static_Shoes.ogg |
+| car-chasing-pew-pew.mp3 | Car chasing pew pew | Komiku | CC0 | https://commons.wikimedia.org/wiki/File:Komiku_-_04_-_Car_chasing_pew_pew.ogg |
 
 First 64 s of each, loudness-normalised to -20 LUFS, MP3 128 kbps.
 Add more with: python3 scripts/add-music.py "<Commons file name>" (see the header of that script).
