@@ -142,7 +142,7 @@ export function validateTitles(formats: Row[]): Issue[] {
   return out;
 }
 
-export const BACKGROUND_TYPES = ["pattern", "animated-gradient", "texture", "bokeh", "gradient", "grid", "sunburst", "spotlight", "checker", "dots", "shapes"];
+export const BACKGROUND_TYPES = ["pattern", "animated-gradient", "texture", "bokeh", "gradient", "photo", "grid", "sunburst", "spotlight", "checker", "dots", "shapes"];
 export const TIMER_STYLES = ["bar", "ring", "pulse", "hourglass", "numeric", "flip", "pie", "dial", "big-number"];
 export const REVEAL_STYLES = ["wipe", "pop", "confetti", "shake", "flip", "slide"];
 const PALETTE_KEYS = ["bgFrom", "bgTo", "card", "text", "accent", "accent2", "correct", "wrong"];

@@ -104,7 +104,7 @@ export default function ExportPanel({ prepared, settings, supported, busy, setBu
         let p = prepared!;
         if (count > 1) { // a batch: each video gets a new seed, template and part number
           const fresh = await prepare({ ...settings, seed: randomSeed(), part: Math.min(99, settings.part + i), themeId: "random" });
-          p = { ...fresh, assets: { ...fresh.assets, background } };
+          p = { ...fresh, assets: { ...fresh.assets, background: background ?? fresh.assets.background } };
         }
         await exportOne(p, ac.signal, dir, start + i, count > 1 ? `Video ${i + 1}/${count}` : "Video");
       }

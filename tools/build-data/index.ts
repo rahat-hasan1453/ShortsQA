@@ -31,7 +31,7 @@ const issues: Issue[] = [
   ...validateMissingLetters(data.missing_letters),
   ...validateThemes(data.themes),
 ];
-if (data.themes.length !== 21) issues.push({ file: "themes", rule: "count", message: `${data.themes.length}/21` });
+if (data.themes.length !== 23) issues.push({ file: "themes", rule: "count", message: `${data.themes.length}/23` });
 
 const errors = issues.filter((i) => i.severity !== "warn");
 const warns = issues.filter((i) => i.severity === "warn");

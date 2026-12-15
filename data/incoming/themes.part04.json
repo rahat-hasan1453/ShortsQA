@@ -1,0 +1,98 @@
+[
+ {
+  "id": "blue-pixels",
+  "name": "Blue Pixels",
+  "mood": "fresh, clean, digital",
+  "palette": {
+   "bgFrom": "#EAF6FF",
+   "bgTo": "#2196F3",
+   "card": "#FFFFFFD9",
+   "text": "#06293D",
+   "accent": "#0B6BCB",
+   "accent2": "#FF8A3D",
+   "correct": "#006D4F",
+   "wrong": "#D6402A"
+  },
+  "background": {
+   "type": "photo",
+   "image": "/themes/blue-pixels.jpg",
+   "description": "Pixelated white-to-blue gradient photo"
+  },
+  "fonts": {
+   "title": "Montserrat",
+   "body": "Nunito Sans",
+   "numbers": "Righteous"
+  },
+  "timer": {
+   "style": "bar",
+   "tickEffect": "blue bar fills and shifts to orange on the last 3"
+  },
+  "reveal": {
+   "style": "pop",
+   "correctEffect": "green glow + scale up",
+   "wrongOptionEffect": "fade to 30%"
+  },
+  "music": {
+   "mood": "light chill electronic with soft beats, 100 bpm, no vocals",
+   "searchKeywords": [
+    "quiz background music no copyright",
+    "calm trivia background"
+   ]
+  },
+  "bestFor": [
+   "flags",
+   "math",
+   "missing-letters",
+   "capitals"
+  ],
+  "contrastNote": "photo with a scrim; text kept high-contrast"
+ },
+ {
+  "id": "vintage-globe",
+  "name": "Vintage Globe",
+  "mood": "warm, classic, geography",
+  "palette": {
+   "bgFrom": "#1F2410",
+   "bgTo": "#3A2A0A",
+   "card": "#FFFFFF24",
+   "text": "#FFF6E0",
+   "accent": "#FFB347",
+   "accent2": "#7FD4C1",
+   "correct": "#4DF0A0",
+   "wrong": "#FF6B6B"
+  },
+  "background": {
+   "type": "photo",
+   "image": "/themes/vintage-globe.jpg",
+   "description": "Antique globe photo on warm olive and amber"
+  },
+  "fonts": {
+   "title": "Bebas Neue",
+   "body": "Montserrat",
+   "numbers": "Bebas Neue"
+  },
+  "timer": {
+   "style": "ring",
+   "tickEffect": "amber ring drains and pulses on the last 3"
+  },
+  "reveal": {
+   "style": "pop",
+   "correctEffect": "green glow + scale up",
+   "wrongOptionEffect": "fade to 30%"
+  },
+  "music": {
+   "mood": "calm cinematic exploration with strings, 90 bpm, no vocals",
+   "searchKeywords": [
+    "quiz background music no copyright",
+    "calm trivia background"
+   ]
+  },
+  "bestFor": [
+   "capitals",
+   "landmarks",
+   "country-shape",
+   "flags"
+  ],
+  "contrastNote": "photo with a scrim; text kept high-contrast"
+ }
+]
