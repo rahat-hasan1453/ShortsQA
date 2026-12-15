@@ -19,10 +19,10 @@ test("a voice without clips is disabled, and ?voice= to it falls back with a war
   await expect(page.getByTestId("first-country")).not.toBeEmpty({ timeout: 60000 });
 });
 
-test("gallery shows Random + 21 template cards, filters, and picking one changes the template", async ({ page }) => {
+test("gallery shows Random + 23 template cards, filters, and picking one changes the template", async ({ page }) => {
   await page.goto("/?seed=demo");
   const g = page.getByRole("group", { name: "Template" });
-  await expect(g.locator("[data-theme-card]")).toHaveCount(22);
+  await expect(g.locator("[data-theme-card]")).toHaveCount(24);
   await g.getByRole("button", { name: "Popular", exact: true }).click();
   await expect(g.locator("[data-theme-card]")).toHaveCount(6);
   await g.getByRole("button", { name: /Game Show/ }).click();

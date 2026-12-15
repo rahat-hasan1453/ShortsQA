@@ -72,7 +72,7 @@ export default function Page() {
     try { setBg(f ? await loadBackground(f) : null); setError(""); }
     catch { setError("That image could not be read. Try a JPG or PNG."); }
   };
-  const view = useMemo(() => (prepared ? { ...prepared, assets: { ...prepared.assets, background: bg ?? undefined } } : null), [prepared, bg]);
+  const view = useMemo(() => (prepared ? { ...prepared, assets: { ...prepared.assets, background: bg ?? prepared.assets.background } } : null), [prepared, bg]);
 
   const getAudio = () => {
     if (!prepared) return Promise.reject(new Error("not ready"));

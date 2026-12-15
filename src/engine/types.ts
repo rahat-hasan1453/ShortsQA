@@ -40,7 +40,7 @@ export interface Theme {
   name: string;
   mood: string;
   palette: Record<string, string>;
-  background: { type: string; description?: string; motion?: string };
+  background: { type: string; description?: string; motion?: string; /** "photo" themes: a picture under public/ drawn cover-fitted behind everything. */ image?: string };
   fonts: { title: string; body: string; numbers: string };
   timer: { style: string; tickEffect?: string };
   reveal: { style: string; correctEffect?: string };

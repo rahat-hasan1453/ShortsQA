@@ -101,7 +101,13 @@ export async function loadAssets(theme: Theme, iso2s: string[], fakes: { iso2: s
       shapes.set(i, { path: new Path2D(s.d), w: s.w, h: s.h });
     }
   }
-  return { flags, images, shapes, fontsOk, warnings };
+  let background: ImageBitmap | undefined;
+  if (theme.background.image) {
+    const res = await fetch(theme.background.image);
+    if (!res.ok) throw new AssetError(`theme background ${theme.background.image} failed to load (${res.status})`);
+    background = await createImageBitmap(await res.blob());
+  }
+  return { flags, images, shapes, background, fontsOk, warnings };
 }
 
 /** Decodes an image file and cover-fits it to the 1080x1920 frame. */
